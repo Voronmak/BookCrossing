@@ -16,7 +16,7 @@ namespace BookCrossing.Models
         public string Author { get; set; }
 
         public string Genre { get; set; }
-
+         
         public DateTime PublicationYear {  get; set; }
 
         public string ShortDescription { get; set; }

@@ -13,7 +13,7 @@ namespace BookCrossing.Models
 
         public DateTime CompletionDate { get; set; }
 
-        public int IdRequest { get; set; }
+        public int IdRequest { get; set; } 
 
         public int IdBook { get; set; }
 

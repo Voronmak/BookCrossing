@@ -10,7 +10,7 @@ namespace BookCrossing.Models
     class Role
     {
         public int Id { get; set; }
-
+         
         public string Name { get; set; }
 
         public int IdUser { get; set; }

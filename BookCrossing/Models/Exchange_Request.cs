@@ -24,7 +24,7 @@ namespace BookCrossing.Models
         public int IdInitiator { get; set; }
 
         public int IdRecipient { get; set; }
-
+         
         public int IdNotification { get; set; }
 
         public int IdExchangeHistory { get; set; }

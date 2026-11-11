@@ -40,7 +40,7 @@ namespace BookCrossing.Data
                 fk.DeleteBehavior = DeleteBehavior.Restrict;
             }
 
-            modelBuilder.Entity<User>()
+            modelBuilder.Entity<User>() 
                 .HasOne(u => u.Role)
                 .WithMany()
                 .HasForeignKey(u => u.IdRole)

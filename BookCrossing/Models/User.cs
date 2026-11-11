@@ -25,7 +25,7 @@ namespace BookCrossing.Models
 
         public int IdReceiver { get; set; }
 
-        public int IdSender { get; set; }
+        public int IdSender { get; set; } 
 
         public int IdBook { get; set; }
 
