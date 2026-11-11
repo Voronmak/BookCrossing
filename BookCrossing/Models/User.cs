@@ -27,11 +27,21 @@ namespace BookCrossing.Models
 
         public int IdSender { get; set; }
 
+        public int IdBook { get; set; }
+
+        public int IdExchangeHistory { get; set; }
+
         [ForeignKey(nameof(IdRole))]
         public Role? Role { get; set; }
+
+        [ForeignKey(nameof(IdBook))]
+        public Book? Book { get; set; }
 
         public User? Receiver {  get; set; }
 
         public User? Sender { get; set; }
+
+        [ForeignKey(nameof(IdExchangeHistory))]
+        public HistoryRecord? ExchangeHistory { get; set; }
     }
 }

@@ -38,8 +38,10 @@ namespace BookCrossing.Models
         [ForeignKey(nameof(IdRecipient))]
         public User? Recipient { get; set; }
 
+        [ForeignKey(nameof(IdNotification))]
         public Notification? Notification { get; set; }
 
-        public Exchange_History? Exchange_History { get; set; }
+        [ForeignKey(nameof(IdExchangeHistory))]
+        public HistoryRecord? Exchange_History { get; set; }
     }
 }

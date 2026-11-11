@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Models
 {
-    class Feedback
+    class Review
     {
         public int Id { get; set; }
 

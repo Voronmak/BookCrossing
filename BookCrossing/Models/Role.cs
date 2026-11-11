@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -14,6 +15,7 @@ namespace BookCrossing.Models
 
         public int IdUser { get; set; }
 
+        [ForeignKey(nameof(IdUser))]
         public User? User { get; set; }
     }
 }

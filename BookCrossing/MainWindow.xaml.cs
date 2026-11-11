@@ -8,6 +8,7 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
+using BookCrossing.Data;
 
 namespace BookCrossing
 {
@@ -16,9 +17,12 @@ namespace BookCrossing
     /// </summary>
     public partial class MainWindow : Window
     {
+        private AppDbContext _context;
         public MainWindow()
         {
             InitializeComponent();
+            _context = new AppDbContext();
+            _context.Database.EnsureCreated();
         }
     }
 }
