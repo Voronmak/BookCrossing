@@ -23,9 +23,6 @@ namespace BookCrossing.Models
 
         public int IdRole { get; set; }
 
-        public int IdReceiver { get; set; }
-
-        public int IdSender { get; set; } 
 
         public int IdBook { get; set; }
 
@@ -37,9 +34,6 @@ namespace BookCrossing.Models
         [ForeignKey(nameof(IdBook))]
         public Book? Book { get; set; }
 
-        public User? Receiver {  get; set; }
-
-        public User? Sender { get; set; }
 
         [ForeignKey(nameof(IdExchangeHistory))]
         public HistoryRecord? ExchangeHistory { get; set; }
