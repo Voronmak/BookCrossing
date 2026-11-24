@@ -26,7 +26,7 @@ namespace BookCrossing.Data
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlServer(@"Server=DESKTOP-5OBV7BT\SQLEXPRESS;Database=V3;Trusted_Connection=True;TrustServerCertificate=True;");
+            optionsBuilder.UseSqlServer(@"Server=DESKTOP-5OBV7BT\SQLEXPRESS;Database=V6;Trusted_Connection=True;TrustServerCertificate=True;");
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -40,12 +40,6 @@ namespace BookCrossing.Data
                 fk.DeleteBehavior = DeleteBehavior.Restrict;
             }
 
-            modelBuilder.Entity<User>() 
-                .HasOne(u => u.Role)
-                .WithMany()
-                .HasForeignKey(u => u.IdRole)
-                .OnDelete(DeleteBehavior.Restrict);
-
             modelBuilder.Entity<User>()
                 .HasOne(u => u.Book)
                 .WithMany()
@@ -57,12 +51,6 @@ namespace BookCrossing.Data
                 .HasOne(u => u.ExchangeHistory)
                 .WithMany()
                 .HasForeignKey(u => u.IdExchangeHistory)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            modelBuilder.Entity<Role>()
-                .HasOne(r => r.User)
-                .WithMany()
-                .HasForeignKey(r => r.IdUser)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Review>()

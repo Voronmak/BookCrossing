@@ -35,6 +35,8 @@
                        Visibility="Collapsed"/>
 
             <Button Content="Войти" 
+                    x:Name="BtnEnter"
+                    Click="BtnEnter_Click"
                     Margin="0,10,0,10" 
                     Padding="6"
                     Background="#F5D76E" 
@@ -45,14 +47,15 @@
                         HorizontalAlignment="Center">
                 <TextBlock Text="Нет аккаунта? " 
                            Foreground="#8A6D1F"/>
-                <Button Content="Зарегистрироваться" 
+                <TextBlock Text="Зарегистрироваться" 
                         x:Name="RegistrationButton"
-                        Click="RegistrationButton_Click"
+                        MouseLeftButtonDown="RegistrationButton_MouseLeftButtonDown"
                         Background="Transparent" 
-                        BorderThickness="0" 
                         Padding="0"
                         Foreground="#B8860B" 
-                        Cursor="Hand"/>
+                        Cursor="Hand"
+                        MouseEnter="RegistrationButton_MouseEnter"
+                        MouseLeave="RegistrationButton_MouseLeave"/>
             </StackPanel>
         </StackPanel>
     </Grid>

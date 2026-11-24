@@ -24,9 +24,9 @@ namespace BookCrossing.Models
         public int IdRole { get; set; }
 
 
-        public int IdBook { get; set; }
+        public int? IdBook { get; set; }
 
-        public int IdExchangeHistory { get; set; }
+        public int? IdExchangeHistory { get; set; }
 
         [ForeignKey(nameof(IdRole))]
         public Role? Role { get; set; }
