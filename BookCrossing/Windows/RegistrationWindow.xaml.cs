@@ -28,7 +28,7 @@ namespace BookCrossing.Windows
         public RegistrationWindow()
         {
             InitializeComponent();
-            _context = new AppDbContext();
+            _context = AppDbContext.Instance;
         }
 
         public void ToWindow()
@@ -104,10 +104,6 @@ namespace BookCrossing.Windows
             {
                 MessageBox.Show("Ошибка при сохранении!" + ex.Message, "Ошибка", MessageBoxButton.OK, MessageBoxImage.Warning);
             }
-
-
         }
-
-
     }
 }

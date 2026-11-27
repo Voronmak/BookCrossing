@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Models
 {
-    class HistoryRecord
+    public class HistoryRecord
     {
         public int Id { get; set; }
 

@@ -25,7 +25,7 @@ namespace BookCrossing
         public LoginWindow()
         {
             InitializeComponent();
-            _context = new AppDbContext();
+            _context = AppDbContext.Instance;
             _context.Database.EnsureCreated();
             if (!_context.Roles.Any()) 
             {
@@ -82,7 +82,7 @@ namespace BookCrossing
                 if (user != null)
                 {
                     MessageBox.Show($"Добро пожаловать, {user.FullName}!", "Успех", MessageBoxButton.OK, MessageBoxImage.Information);
-                    MainWindow mainWindow = new MainWindow();
+                    MainWindow mainWindow = new MainWindow(user);
                     mainWindow.Show();
                     this.Close();
                 }

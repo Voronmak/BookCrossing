@@ -10,6 +10,16 @@ namespace BookCrossing.Data
 {
     internal class AppDbContext : DbContext
     {
+        private static AppDbContext _instance;
+        public static AppDbContext Instance
+        {
+            get
+            {
+                if (_instance == null)
+                    _instance = new AppDbContext();
+                return _instance;
+            }
+        }
         public DbSet<Book> Books { get; set; }
 
         public DbSet<Exchange_Request> Exchange_Requests { get; set; }
@@ -23,6 +33,8 @@ namespace BookCrossing.Data
         public DbSet<Role> Roles { get; set; }
 
         public DbSet<User> Users { get; set; }
+
+        private AppDbContext() { }
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {

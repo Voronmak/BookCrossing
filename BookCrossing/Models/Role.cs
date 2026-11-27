@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Models
 {
-    class Role
+    public class Role
     {
         public int Id { get; set; }
          

@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Models
 {
-    class Exchange_Request
+    public class Exchange_Request
     {
         public int ID { get; set; }
 

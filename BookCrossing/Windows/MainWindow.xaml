@@ -8,98 +8,140 @@
         Background="#E0C05A">
 
     <Window.Resources>
-        <SolidColorBrush x:Key="DarkText" Color="#5C4A1A"/>
-        <SolidColorBrush x:Key="LightCard" Color="#F5D76E"/>
-        <SolidColorBrush x:Key="MainBg" Color="#E0C05A"/>
+        <SolidColorBrush
+            x:Key="DarkText"
+            Color="#5C4A1A"/>
+        <SolidColorBrush
+            x:Key="LightCard"
+            Color="#F5D76E"/>
+        <SolidColorBrush
+            x:Key="MainBg"
+            Color="#E0C05A"/>
     </Window.Resources>
 
-    <Grid Margin="20">
+    <Grid
+        Margin="20">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="*"/>
+            <RowDefinition
+                Height="Auto"/>
+            <RowDefinition
+                Height="*"/>
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0"
-                Background="{StaticResource LightCard}"
-                CornerRadius="10"
-                Padding="15"
-                Margin="0,0,0,15">
+        <Border
+            Grid.Row="0"
+            Background="{StaticResource LightCard}"
+            CornerRadius="10"
+            Padding="15"
+            Margin="0,0,0,15">
             <Grid>
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition
+                        Width="*"/>
+                    <ColumnDefinition
+                        Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0"
-                            Orientation="Horizontal"
-                            VerticalAlignment="Center">
-                    <TextBlock Text="📚 BookCrossing"
-                               FontSize="22"
-                               FontWeight="Bold"
-                               Foreground="{StaticResource DarkText}"
-                               Margin="0,0,30,0"/>
-                    <TextBlock Text="Добро пожаловать, "
-                               FontSize="16"
-                               Foreground="{StaticResource DarkText}"
-                               VerticalAlignment="Center"/>
-                    <TextBlock x:Name="UserNameText"
-                               Text="Гость"
-                               FontSize="16"
-                               FontWeight="Bold"
-                               Foreground="{StaticResource DarkText}"
-                               VerticalAlignment="Center"/>
+                <StackPanel
+                    Grid.Column="0"
+                    Orientation="Horizontal"
+                    VerticalAlignment="Center">
+                    <TextBlock
+                        Text="📚 BookCrossing"
+                        FontSize="22"
+                        FontWeight="Bold"
+                        Foreground="{StaticResource DarkText}"
+                        Margin="0,0,30,0"/>
+                    <TextBlock
+                        Text="Добро пожаловать, "
+                        FontSize="16"
+                        Foreground="{StaticResource DarkText}"
+                        VerticalAlignment="Center"/>
+                    <TextBlock
+                        Text="{Binding CurrentUser.FullName}"
+                        FontSize="16"
+                        FontWeight="Bold"
+                        Foreground="{StaticResource DarkText}"
+                        VerticalAlignment="Center"/>
                 </StackPanel>
 
-                <StackPanel Grid.Column="1"
-                            Orientation="Horizontal"
-                            VerticalAlignment="Center">
-                    <TextBlock Text="⭐ Рейтинг: "
-                               FontSize="16"
-                               Foreground="{StaticResource DarkText}"
-                               VerticalAlignment="Center"/>
-                    <TextBlock x:Name="UserRatingText"
-                               Text="0.0"
-                               FontSize="16"
-                               FontWeight="Bold"
-                               Foreground="{StaticResource DarkText}"
-                               VerticalAlignment="Center"/>
+                <StackPanel
+                    Grid.Column="1"
+                    Orientation="Horizontal"
+                    VerticalAlignment="Center">
+                    <TextBlock
+                        Text="⭐ Рейтинг: 4.8"
+                        FontSize="16"
+                        Foreground="{StaticResource DarkText}"
+                        VerticalAlignment="Center"/>
+                    <Button
+                        Content="Выйти"
+                        Command="{Binding LogoutCommand}"
+                        Background="{StaticResource DarkText}"
+                        Foreground="White"
+                        Padding="10,5"
+                        Margin="15,0,0,0"
+                        BorderThickness="0"
+                        Cursor="Hand"/>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <TabControl Grid.Row="1"
-                    Background="Transparent"
-                    BorderThickness="0">
+        <TabControl
+            Grid.Row="1"
+            Background="Transparent"
+            BorderThickness="0">
 
             <TabControl.Resources>
-                <Style TargetType="TabItem">
-                    <Setter Property="Background" Value="Transparent"/>
-                    <Setter Property="Foreground" Value="{StaticResource DarkText}"/>
-                    <Setter Property="FontSize" Value="14"/>
-                    <Setter Property="FontWeight" Value="SemiBold"/>
-                    <Setter Property="Template">
+                <Style
+                    TargetType="TabItem">
+                    <Setter
+                        Property="Background"
+                        Value="Transparent"/>
+                    <Setter
+                        Property="Foreground"
+                        Value="{StaticResource DarkText}"/>
+                    <Setter
+                        Property="FontSize"
+                        Value="14"/>
+                    <Setter
+                        Property="FontWeight"
+                        Value="SemiBold"/>
+                    <Setter
+                        Property="Template">
                         <Setter.Value>
-                            <ControlTemplate TargetType="TabItem">
-                                <Border x:Name="Border"
-                                        Background="{TemplateBinding Background}"
-                                        CornerRadius="8"
-                                        Padding="20,12"
-                                        Margin="0,0,5,0">
-                                    <ContentPresenter ContentSource="Header"
-                                                      HorizontalAlignment="Center"
-                                                      VerticalAlignment="Center"/>
+                            <ControlTemplate
+                                TargetType="TabItem">
+                                <Border
+                                    x:Name="Border"
+                                    Background="{TemplateBinding Background}"
+                                    CornerRadius="8"
+                                    Padding="20,12"
+                                    Margin="0,0,5,0">
+                                    <ContentPresenter
+                                        ContentSource="Header"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"/>
                                 </Border>
                                 <ControlTemplate.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter TargetName="Border"
-                                                Property="Background"
-                                                Value="{StaticResource LightCard}"/>
+                                    <Trigger
+                                        Property="IsMouseOver"
+                                        Value="True">
+                                        <Setter
+                                            TargetName="Border"
+                                            Property="Background"
+                                            Value="{StaticResource LightCard}"/>
                                     </Trigger>
-                                    <Trigger Property="IsSelected" Value="True">
-                                        <Setter TargetName="Border"
-                                                Property="Background"
-                                                Value="{StaticResource DarkText}"/>
-                                        <Setter Property="Foreground" Value="#F5D76E"/>
+                                    <Trigger
+                                        Property="IsSelected"
+                                        Value="True">
+                                        <Setter
+                                            TargetName="Border"
+                                            Property="Background"
+                                            Value="{StaticResource DarkText}"/>
+                                        <Setter
+                                            Property="Foreground"
+                                            Value="#F5D76E"/>
                                     </Trigger>
                                 </ControlTemplate.Triggers>
                             </ControlTemplate>
@@ -108,345 +150,464 @@
                 </Style>
             </TabControl.Resources>
 
-            <TabItem Header="📖 Мои книги">
-                <Border Background="{StaticResource LightCard}"
-                        CornerRadius="10"
-                        Padding="20"
-                        Margin="0,10,0,0">
+            <TabItem
+                Header="📖 Мои книги">
+                <Border
+                    Background="{StaticResource LightCard}"
+                    CornerRadius="10"
+                    Padding="20"
+                    Margin="0,10,0,0">
                     <StackPanel>
-                        <TextBlock Text="Ваша библиотека"
-                                   FontSize="18"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource DarkText}"
-                                   Margin="0,0,0,15"/>
+                        <TextBlock
+                            Text="Ваша библиотека"
+                            FontSize="18"
+                            FontWeight="Bold"
+                            Foreground="{StaticResource DarkText}"
+                            Margin="0,0,0,15"/>
 
-                        <Border Background="{StaticResource MainBg}"
-                                CornerRadius="8"
-                                Padding="15"
-                                Margin="0,0,0,10">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0"
-                                           Text="📕"
-                                           FontSize="30"
-                                           Margin="0,0,15,0"/>
-                                <StackPanel Grid.Column="1"
-                                            VerticalAlignment="Center">
-                                    <TextBlock Text="Чистый код"
-                                               FontWeight="Bold"
-                                               FontSize="16"
-                                               Foreground="{StaticResource DarkText}"/>
-                                    <TextBlock Text="Роберт Мартин • Программирование"
-                                               FontSize="14"
-                                               Foreground="{StaticResource DarkText}"/>
-                                </StackPanel>
-                                <Button Grid.Column="2"
-                                        Content="Удалить"
-                                        Background="{StaticResource DarkText}"
-                                        Foreground="White"
-                                        Padding="10,5"
-                                        BorderThickness="0"
-                                        Cursor="Hand"/>
-                            </Grid>
-                        </Border>
+                        <ItemsControl
+                            ItemsSource="{Binding MyBooks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Background="{StaticResource MainBg}"
+                                        CornerRadius="8"
+                                        Padding="15"
+                                        Margin="0,0,0,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition
+                                                    Width="Auto"/>
+                                                <ColumnDefinition
+                                                    Width="*"/>
+                                                <ColumnDefinition
+                                                    Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock
+                                                Grid.Column="0"
+                                                Text="📕"
+                                                FontSize="30"
+                                                Margin="0,0,15,0"/>
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center">
+                                                <TextBlock
+                                                    Text="{Binding Name}"
+                                                    FontWeight="Bold"
+                                                    FontSize="16"
+                                                    Foreground="{StaticResource DarkText}"/>
+                                                <TextBlock
+                                                    Text="{Binding Author}"
+                                                    FontSize="14"
+                                                    Foreground="{StaticResource DarkText}"/>
+                                            </StackPanel>
+                                            <Button
+                                                Grid.Column="2"
+                                                Content="Удалить"
+                                                Command="{Binding DataContext.DeleteBookCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"
+                                                Background="{StaticResource DarkText}"
+                                                Foreground="White"
+                                                Padding="10,5"
+                                                BorderThickness="0"
+                                                Cursor="Hand"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
 
-                        <Button Content="+ Добавить книгу"
-                                Background="{StaticResource DarkText}"
-                                Foreground="#F5D76E"
-                                FontWeight="Bold"
-                                Padding="15,10"
+                        <Button
+                            Content="+ Добавить книгу"
+                            Command="{Binding AddBookCommand}"
+                            Background="{StaticResource DarkText}"
+                            Foreground="#F5D76E"
+                            FontWeight="Bold"
+                            Padding="15,10"
+                            HorizontalAlignment="Left"
+                            BorderThickness="0"
+                            Cursor="Hand"/>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem
+                Header="🔍 Поиск книг">
+                <Border
+                    Background="{StaticResource LightCard}"
+                    CornerRadius="10"
+                    Padding="20"
+                    Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock
+                            Text="Поиск книг для обмена"
+                            FontSize="18"
+                            FontWeight="Bold"
+                            Foreground="{StaticResource DarkText}"
+                            Margin="0,0,0,15"/>
+
+                        <StackPanel
+                            Orientation="Horizontal"
+                            Margin="0,0,0,20">
+                            <TextBox
+                                Width="200"
+                                Padding="8"
+                                Margin="0,0,10,0"
+                                Foreground="{StaticResource DarkText}"
+                                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <ComboBox
+                                Width="150"
+                                Padding="8"
+                                Margin="0,0,10,0"
+                                Foreground="{StaticResource DarkText}"
+                                ItemsSource="{Binding Genres}"
+                                SelectedItem="{Binding SelectedGenre}"/>
+                        </StackPanel>
+
+                        <ItemsControl
+                            ItemsSource="{Binding AvailableBooks}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Background="{StaticResource MainBg}"
+                                        CornerRadius="8"
+                                        Padding="15"
+                                        Margin="0,0,0,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition
+                                                    Width="Auto"/>
+                                                <ColumnDefinition
+                                                    Width="*"/>
+                                                <ColumnDefinition
+                                                    Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock
+                                                Grid.Column="0"
+                                                Text="📘"
+                                                FontSize="30"
+                                                Margin="0,0,15,0"/>
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                VerticalAlignment="Center">
+                                                <TextBlock
+                                                    Text="{Binding Name}"
+                                                    FontWeight="Bold"
+                                                    FontSize="16"
+                                                    Foreground="{StaticResource DarkText}"/>
+                                                <TextBlock
+                                                    Text="{Binding Author}"
+                                                    FontSize="14"
+                                                    Foreground="{StaticResource DarkText}"/>
+                                            </StackPanel>
+                                            <Button
+                                                Grid.Column="2"
+                                                Content="Запросить обмен"
+                                                Command="{Binding DataContext.RequestExchangeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"
+                                                Background="{StaticResource DarkText}"
+                                                Foreground="White"
+                                                Padding="10,5"
+                                                BorderThickness="0"
+                                                Cursor="Hand"/>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem
+                Header="🔄 Запросы">
+                <Border
+                    Background="{StaticResource LightCard}"
+                    CornerRadius="10"
+                    Padding="20"
+                    Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock
+                            Text="Входящие запросы на обмен"
+                            FontSize="18"
+                            FontWeight="Bold"
+                            Foreground="{StaticResource DarkText}"
+                            Margin="0,0,0,15"/>
+
+                        <ItemsControl
+                            ItemsSource="{Binding IncomingRequests}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Background="{StaticResource MainBg}"
+                                        CornerRadius="8"
+                                        Padding="15"
+                                        Margin="0,0,0,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition
+                                                    Width="*"/>
+                                                <ColumnDefinition
+                                                    Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel
+                                                Grid.Column="0">
+                                                <TextBlock
+                                                    Text="{Binding Initiator.FullName, StringFormat='Пользователь {0} хочет забрать книгу'}"
+                                                    FontSize="14"
+                                                    Foreground="{StaticResource DarkText}"/>
+                                                <TextBlock
+                                                    Text="{Binding Book.Name}"
+                                                    FontWeight="Bold"
+                                                    FontSize="16"
+                                                    Foreground="{StaticResource DarkText}"
+                                                    Margin="0,2,0,2"/>
+                                                <TextBlock
+                                                    Text="{Binding Message, StringFormat='Сообщение: {0}'}"
+                                                    FontSize="12"
+                                                    Foreground="{StaticResource DarkText}"
+                                                    Opacity="0.8"/>
+                                            </StackPanel>
+                                            <StackPanel
+                                                Grid.Column="1"
+                                                Orientation="Horizontal"
+                                                VerticalAlignment="Center">
+                                                <Button
+                                                    Content="✔ Принять"
+                                                    Command="{Binding DataContext.AcceptRequestCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}"
+                                                    Background="#4CAF50"
+                                                    Foreground="White"
+                                                    Padding="10,5"
+                                                    Margin="0,0,5,0"
+                                                    BorderThickness="0"
+                                                    Cursor="Hand"/>
+                                                <Button
+                                                    Content="✖ Отклонить"
+                                                    Command="{Binding DataContext.RejectRequestCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                    CommandParameter="{Binding}"
+                                                    Background="#F44336"
+                                                    Foreground="White"
+                                                    Padding="10,5"
+                                                    BorderThickness="0"
+                                                    Cursor="Hand"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem
+                Header="📜 История">
+                <Border
+                    Background="{StaticResource LightCard}"
+                    CornerRadius="10"
+                    Padding="20"
+                    Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock
+                            Text="История ваших обменов"
+                            FontSize="18"
+                            FontWeight="Bold"
+                            Foreground="{StaticResource DarkText}"
+                            Margin="0,0,0,15"/>
+
+                        <ItemsControl
+                            ItemsSource="{Binding History}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Background="{StaticResource MainBg}"
+                                        CornerRadius="8"
+                                        Padding="15"
+                                        Margin="0,0,0,10">
+                                        <StackPanel>
+                                            <TextBlock
+                                                Text="{Binding CompletionDate, StringFormat='📅 {0:dd.MM.yyyy}'}"
+                                                FontSize="14"
+                                                FontWeight="Bold"
+                                                Foreground="{StaticResource DarkText}"/>
+                                            <TextBlock
+                                                Text="{Binding Book.Name, StringFormat='Книга: {0}'}"
+                                                FontSize="14"
+                                                Foreground="{StaticResource DarkText}"
+                                                Margin="0,5,0,0"/>
+                                            <TextBlock
+                                                Text="{Binding Sender.FullName, StringFormat='От кого: {0}'}"
+                                                FontSize="13"
+                                                Foreground="{StaticResource DarkText}"/>
+                                            <TextBlock
+                                                Text="{Binding Receiver.FullName, StringFormat='Кому: {0}'}"
+                                                FontSize="13"
+                                                Foreground="{StaticResource DarkText}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
+            <TabItem
+                Header="👤 Профиль">
+                <Border
+                    Background="{StaticResource LightCard}"
+                    CornerRadius="10"
+                    Padding="20"
+                    Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock
+                            Text="Мой профиль"
+                            FontSize="18"
+                            FontWeight="Bold"
+                            Foreground="{StaticResource DarkText}"
+                            Margin="0,0,0,15"/>
+
+                        <StackPanel
+                            Margin="0,0,0,10">
+                            <TextBlock
+                                Text="Логин:"
+                                FontSize="14"
+                                Foreground="{StaticResource DarkText}"
+                                Margin="0,0,0,5"/>
+                            <TextBox
+                                Width="250"
+                                Padding="8"
                                 HorizontalAlignment="Left"
-                                BorderThickness="0"
-                                Cursor="Hand"
-                                Click="AddBook_Click"/>
-                    </StackPanel>
-                </Border>
-            </TabItem>
-
-            <TabItem Header="🔍 Поиск книг">
-                <Border Background="{StaticResource LightCard}"
-                        CornerRadius="10"
-                        Padding="20"
-                        Margin="0,10,0,0">
-                    <StackPanel>
-                        <TextBlock Text="Поиск книг для обмена"
-                                   FontSize="18"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource DarkText}"
-                                   Margin="0,0,0,15"/>
-
-                        <StackPanel Orientation="Horizontal"
-                                    Margin="0,0,0,20">
-                            <TextBox Width="200"
-                                     Padding="8"
-                                     Margin="0,0,10,0"
-                                     Text="Введите название..."
-                                     Foreground="{StaticResource DarkText}"/>
-                            <ComboBox Width="150"
-                                      Padding="8"
-                                      Margin="0,0,10,0">
-                                <ComboBoxItem Content="Все жанры"
-                                              IsSelected="True"/>
-                                <ComboBoxItem Content="Фантастика"/>
-                                <ComboBoxItem Content="Роман"/>
-                            </ComboBox>
-                            <Button Content="Найти"
-                                    Background="{StaticResource DarkText}"
-                                    Foreground="White"
-                                    Padding="15,5"
-                                    BorderThickness="0"
-                                    Cursor="Hand"/>
+                                Foreground="{StaticResource DarkText}"
+                                Text="{Binding CurrentUser.Login}"
+                                IsReadOnly="True"
+                                Background="{StaticResource MainBg}"/>
                         </StackPanel>
-
-                        <Border Background="{StaticResource MainBg}"
-                                CornerRadius="8"
-                                Padding="15">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Grid.Column="0"
-                                           Text="📘"
-                                           FontSize="30"
-                                           Margin="0,0,15,0"/>
-                                <StackPanel Grid.Column="1"
-                                            VerticalAlignment="Center">
-                                    <TextBlock Text="1984"
-                                               FontWeight="Bold"
-                                               FontSize="16"
-                                               Foreground="{StaticResource DarkText}"/>
-                                    <TextBlock Text="Дж. Оруэлл • Антиутопия"
-                                               FontSize="14"
-                                               Foreground="{StaticResource DarkText}"/>
-                                </StackPanel>
-                                <Button Grid.Column="2"
-                                        Content="Запросить обмен"
-                                        Background="{StaticResource DarkText}"
-                                        Foreground="White"
-                                        Padding="10,5"
-                                        BorderThickness="0"
-                                        Cursor="Hand"/>
-                            </Grid>
-                        </Border>
-                    </StackPanel>
-                </Border>
-            </TabItem>
-
-            <TabItem Header="🔄 Запросы">
-                <Border Background="{StaticResource LightCard}"
-                        CornerRadius="10"
-                        Padding="20"
-                        Margin="0,10,0,0">
-                    <StackPanel>
-                        <TextBlock Text="Входящие запросы на обмен"
-                                   FontSize="18"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource DarkText}"
-                                   Margin="0,0,0,15"/>
-
-                        <Border Background="{StaticResource MainBg}"
-                                CornerRadius="8"
-                                Padding="15"
-                                Margin="0,0,0,10">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Пользователь Иван хочет забрать 'Война и мир'"
-                                               FontSize="14"
-                                               Foreground="{StaticResource DarkText}"/>
-                                    <TextBlock Text="Сообщение: 'Очень нужна эта книга!'"
-                                               FontSize="12"
-                                               Foreground="{StaticResource DarkText}"
-                                               Opacity="0.8"
-                                               Margin="0,5,0,0"/>
-                                </StackPanel>
-                                <StackPanel Grid.Column="1"
-                                            Orientation="Horizontal">
-                                    <Button Content="✔ Принять"
-                                            Background="#4CAF50"
-                                            Foreground="White"
-                                            Padding="10,5"
-                                            Margin="0,0,5,0"
-                                            BorderThickness="0"
-                                            Cursor="Hand"/>
-                                    <Button Content="✖ Отклонить"
-                                            Background="#F44336"
-                                            Foreground="White"
-                                            Padding="10,5"
-                                            BorderThickness="0"
-                                            Cursor="Hand"/>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                    </StackPanel>
-                </Border>
-            </TabItem>
-
-            <TabItem Header="📜 История">
-                <Border Background="{StaticResource LightCard}"
-                        CornerRadius="10"
-                        Padding="20"
-                        Margin="0,10,0,0">
-                    <StackPanel>
-                        <TextBlock Text="История ваших обменов"
-                                   FontSize="18"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource DarkText}"
-                                   Margin="0,0,0,15"/>
-                        <Border Background="{StaticResource MainBg}"
-                                CornerRadius="8"
-                                Padding="15">
-                            <TextBlock Text="📅 12.05.2024 - Обмен завершен: 'Чистый код' передан пользователю Алексей"
-                                       FontSize="14"
-                                       Foreground="{StaticResource DarkText}"/>
-                        </Border>
-                    </StackPanel>
-                </Border>
-            </TabItem>
-
-            <TabItem Header="👤 Профиль">
-                <Border Background="{StaticResource LightCard}"
-                        CornerRadius="10"
-                        Padding="20"
-                        Margin="0,10,0,0">
-                    <StackPanel>
-                        <TextBlock Text="Мой профиль"
-                                   FontSize="18"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource DarkText}"
-                                   Margin="0,0,0,15"/>
-
-                        <StackPanel Margin="0,0,0,10">
-                            <TextBlock Text="Логин:"
-                                       FontSize="14"
-                                       Foreground="{StaticResource DarkText}"
-                                       Margin="0,0,0,5"/>
-                            <TextBox Width="250"
-                                     Padding="8"
-                                     HorizontalAlignment="Left"
-                                     Foreground="{StaticResource DarkText}"
-                                     Text="ivanov"/>
-                        </StackPanel>
-
-                        <StackPanel Margin="0,0,0,10">
-                            <TextBlock Text="ФИО:"
-                                       FontSize="14"
-                                       Foreground="{StaticResource DarkText}"
-                                       Margin="0,0,0,5"/>
-                            <TextBox Width="250"
-                                     Padding="8"
-                                     HorizontalAlignment="Left"
-                                     Foreground="{StaticResource DarkText}"
-                                     Text="Иванов Иван Иванович"/>
-                        </StackPanel>
-
-                        <StackPanel Margin="0,0,0,10">
-                            <TextBlock Text="Email:"
-                                       FontSize="14"
-                                       Foreground="{StaticResource DarkText}"
-                                       Margin="0,0,0,5"/>
-                            <TextBox Width="250"
-                                     Padding="8"
-                                     HorizontalAlignment="Left"
-                                     Foreground="{StaticResource DarkText}"
-                                     Text="ivanov@mail.ru"/>
-                        </StackPanel>
-
-                        <StackPanel Margin="0,0,0,20">
-                            <TextBlock Text="Рейтинг:"
-                                       FontSize="14"
-                                       Foreground="{StaticResource DarkText}"
-                                       Margin="0,0,0,5"/>
-                            <TextBlock Text="4.8 ⭐"
-                                       FontSize="16"
-                                       FontWeight="Bold"
-                                       Foreground="{StaticResource DarkText}"/>
-                        </StackPanel>
-
-                        <Button Content="Сохранить изменения"
-                                Background="{StaticResource DarkText}"
-                                Foreground="#F5D76E"
-                                FontWeight="Bold"
-                                Padding="15,10"
+                        <StackPanel
+                            Margin="0,0,0,10">
+                            <TextBlock
+                                Text="ФИО:"
+                                FontSize="14"
+                                Foreground="{StaticResource DarkText}"
+                                Margin="0,0,0,5"/>
+                            <TextBox
+                                Width="250"
+                                Padding="8"
                                 HorizontalAlignment="Left"
-                                BorderThickness="0"
-                                Cursor="Hand"
-                                Click="SaveProfile_Click"/>
+                                Foreground="{StaticResource DarkText}"
+                                Text="{Binding CurrentUser.FullName, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <StackPanel
+                            Margin="0,0,0,20">
+                            <TextBlock
+                                Text="Email:"
+                                FontSize="14"
+                                Foreground="{StaticResource DarkText}"
+                                Margin="0,0,0,5"/>
+                            <TextBox
+                                Width="250"
+                                Padding="8"
+                                HorizontalAlignment="Left"
+                                Foreground="{StaticResource DarkText}"
+                                Text="{Binding CurrentUser.Email, UpdateSourceTrigger=PropertyChanged}"/>
+                        </StackPanel>
+                        <Button
+                            Content="Сохранить изменения"
+                            Command="{Binding SaveProfileCommand}"
+                            Background="{StaticResource DarkText}"
+                            Foreground="#F5D76E"
+                            FontWeight="Bold"
+                            Padding="15,10"
+                            HorizontalAlignment="Left"
+                            BorderThickness="0"
+                            Cursor="Hand"/>
                     </StackPanel>
                 </Border>
             </TabItem>
 
-            <TabItem Header="🔔 Уведомления">
-                <Border Background="{StaticResource LightCard}"
-                        CornerRadius="10"
-                        Padding="20"
-                        Margin="0,10,0,0">
+            <TabItem
+                Header="🔔 Уведомления">
+                <Border
+                    Background="{StaticResource LightCard}"
+                    CornerRadius="10"
+                    Padding="20"
+                    Margin="0,10,0,0">
                     <StackPanel>
-                        <TextBlock Text="Уведомления"
-                                   FontSize="18"
-                                   FontWeight="Bold"
-                                   Foreground="{StaticResource DarkText}"
-                                   Margin="0,0,0,15"/>
+                        <TextBlock
+                            Text="Уведомления"
+                            FontSize="18"
+                            FontWeight="Bold"
+                            Foreground="{StaticResource DarkText}"
+                            Margin="0,0,0,15"/>
 
-                        <Border Background="{StaticResource MainBg}"
-                                CornerRadius="8"
-                                Padding="15"
-                                Margin="0,0,0,10">
-                            <StackPanel>
-                                <TextBlock Text="Новый запрос на обмен"
-                                           FontWeight="Bold"
-                                           FontSize="14"
-                                           Foreground="{StaticResource DarkText}"/>
-                                <TextBlock Text="Пользователь Алексей хочет получить книгу '1984'"
-                                           FontSize="13"
-                                           Foreground="{StaticResource DarkText}"
-                                           Margin="0,5,0,0"/>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Background="{StaticResource MainBg}"
-                                CornerRadius="8"
-                                Padding="15"
-                                Margin="0,0,0,10">
-                            <StackPanel>
-                                <TextBlock Text="Обмен подтвержден"
-                                           FontWeight="Bold"
-                                           FontSize="14"
-                                           Foreground="{StaticResource DarkText}"/>
-                                <TextBlock Text="Пользователь Иван подтвердил обмен книги 'Чистый код'"
-                                           FontSize="13"
-                                           Foreground="{StaticResource DarkText}"
-                                           Margin="0,5,0,0"/>
-                            </StackPanel>
-                        </Border>
-
-                        <Border Background="{StaticResource MainBg}"
-                                CornerRadius="8"
-                                Padding="15">
-                            <StackPanel>
-                                <TextBlock Text="Новый отзыв"
-                                           FontWeight="Bold"
-                                           FontSize="14"
-                                           Foreground="{StaticResource DarkText}"/>
-                                <TextBlock Text="Пользователь Мария оставила отзыв: 'Отличный обмен!'"
-                                           FontSize="13"
-                                           Foreground="{StaticResource DarkText}"
-                                           Margin="0,5,0,0"/>
-                            </StackPanel>
-                        </Border>
+                        <ItemsControl
+                            ItemsSource="{Binding Notifications}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                                        Background="{StaticResource MainBg}"
+                                        CornerRadius="8"
+                                        Padding="15"
+                                        Margin="0,0,0,10">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition
+                                                    Width="*"/>
+                                                <ColumnDefinition
+                                                    Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel
+                                                Grid.Column="0">
+                                                <TextBlock
+                                                    Text="{Binding Type}"
+                                                    FontWeight="Bold"
+                                                    FontSize="14"
+                                                    Foreground="{StaticResource DarkText}"/>
+                                                <TextBlock
+                                                    Text="{Binding Text}"
+                                                    FontSize="13"
+                                                    Foreground="{StaticResource DarkText}"
+                                                    Margin="0,5,0,0"/>
+                                            </StackPanel>
+                                            <Button
+                                                Grid.Column="1"
+                                                Content="Прочитано"
+                                                Command="{Binding DataContext.MarkNotificationReadCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"
+                                                Background="{StaticResource DarkText}"
+                                                Foreground="White"
+                                                Padding="10,5"
+                                                BorderThickness="0"
+                                                Cursor="Hand"
+                                                VerticalAlignment="Center">
+                                                <Button.Style>
+                                                    <Style
+                                                        TargetType="Button">
+                                                        <Setter
+                                                            Property="Visibility"
+                                                            Value="Visible"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger
+                                                                Binding="{Binding IsRead}"
+                                                                Value="True">
+                                                                <Setter
+                                                                    Property="Visibility"
+                                                                    Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </Button.Style>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
                     </StackPanel>
                 </Border>
             </TabItem>
-
         </TabControl>
     </Grid>
 </Window>

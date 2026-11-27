@@ -7,7 +7,7 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Models
 {
-    class Notification
+    public class Notification
     {
         public int Id { get; set; }
 
