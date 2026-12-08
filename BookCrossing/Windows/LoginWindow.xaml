@@ -6,6 +6,7 @@
         xmlns:local="clr-namespace:BookCrossing"
         mc:Ignorable="d"
         Title="Авторизация" Height="300" Width="300"
+        WindowStartupLocation="CenterScreen"
         MinHeight="300" MinWidth="300"
         MaxHeight="300" MaxWidth="300">
     <Grid>

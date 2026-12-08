@@ -22,10 +22,11 @@ namespace BookCrossing
         private ObservableCollection<Exchange_Request> _incomingRequests;
         private ObservableCollection<HistoryRecord> _history;
         private ObservableCollection<Notification> _notifications;
-
+        private ObservableCollection<Book> _allAvailableBooks;
+        private ObservableCollection<User> _allUsers; 
         private string _searchText;
         private string _selectedGenre;
-        private ObservableCollection<Book> _allAvailableBooks;
+        private string _searchLocation; 
 
         public User CurrentUser
         {
@@ -63,28 +64,29 @@ namespace BookCrossing
             set { _notifications = value; OnPropertyChanged(); }
         }
 
+        public ObservableCollection<User> AllUsers
+        {
+            get => _allUsers;
+            set { _allUsers = value; OnPropertyChanged(); }
+        }
+
         public string SearchText
         {
             get => _searchText;
-            set
-            {
-                _searchText = value;
-                OnPropertyChanged();
-                FilterBooks();
-            }
+            set { _searchText = value; OnPropertyChanged(); FilterBooks(); }
+        }
+
+        public string SearchLocation
+        {
+            get => _searchLocation;
+            set { _searchLocation = value; OnPropertyChanged(); FilterBooks(); }
         }
 
         public ObservableCollection<string> Genres { get; set; }
-
         public string SelectedGenre
         {
             get => _selectedGenre;
-            set
-            {
-                _selectedGenre = value;
-                OnPropertyChanged();
-                FilterBooks();
-            }
+            set { _selectedGenre = value; OnPropertyChanged(); FilterBooks(); }
         }
 
         public ICommand AddBookCommand { get; }
@@ -95,7 +97,8 @@ namespace BookCrossing
         public ICommand AcceptRequestCommand { get; }
         public ICommand RejectRequestCommand { get; }
         public ICommand MarkNotificationReadCommand { get; }
-        public ICommand RefreshBooksCommand { get; } 
+        public ICommand LeaveReviewCommand { get; }
+        public ICommand DeleteUserCommand { get; }
 
         public MainViewModel(User user)
         {
@@ -109,7 +112,8 @@ namespace BookCrossing
             AcceptRequestCommand = new RelayCommand(AcceptRequest);
             RejectRequestCommand = new RelayCommand(RejectRequest);
             MarkNotificationReadCommand = new RelayCommand(MarkNotificationRead);
-            RefreshBooksCommand = new RelayCommand(o => LoadData());
+            LeaveReviewCommand = new RelayCommand(LeaveReview);
+            DeleteUserCommand = new RelayCommand(DeleteUser);
 
             LoadData();
         }
@@ -119,7 +123,6 @@ namespace BookCrossing
             var context = AppDbContext.Instance;
 
             MyBooks = new ObservableCollection<Book>(context.Books.Where(b => b.IdUser == CurrentUser.Id).ToList());
-
             _allAvailableBooks = new ObservableCollection<Book>(context.Books.Where(b => b.IdUser != CurrentUser.Id).ToList());
 
             var genres = _allAvailableBooks.Select(b => b.Genre).Where(g => !string.IsNullOrEmpty(g)).Distinct().ToList();
@@ -130,37 +133,36 @@ namespace BookCrossing
             FilterBooks();
 
             IncomingRequests = new ObservableCollection<Exchange_Request>(
-                context.Exchange_Requests
-                .Include(r => r.Book)
-                .Include(r => r.Initiator)
-                .Where(r => r.IdRecipient == CurrentUser.Id && r.Status == "Pending")
-                .ToList());
+                context.Exchange_Requests.Include(r => r.Book).Include(r => r.Initiator)
+                .Where(r => r.IdRecipient == CurrentUser.Id && r.Status == "Pending").ToList());
 
             History = new ObservableCollection<HistoryRecord>(
-                context.HistoryRecords
-                .Include(h => h.Book)
-                .Include(h => h.Sender)
-                .Include(h => h.Receiver)
-                .Where(h => h.IdSender == CurrentUser.Id || h.IdReceiver == CurrentUser.Id)
-                .ToList());
+                context.HistoryRecords.Include(h => h.Book).Include(h => h.Sender).Include(h => h.Receiver)
+                .Where(h => h.IdSender == CurrentUser.Id || h.IdReceiver == CurrentUser.Id).ToList());
 
             Notifications = new ObservableCollection<Notification>(
-                context.Notifications
-                .Where(n => n.IdUser == CurrentUser.Id)
-                .ToList());
+                context.Notifications.Where(n => n.IdUser == CurrentUser.Id).ToList());
+
+            if (CurrentUser.IdRole == 2)
+            {
+                AllUsers = new ObservableCollection<User>(context.Users.ToList());
+            }
         }
 
         private void FilterBooks()
         {
             if (_allAvailableBooks == null) return;
-
             var filtered = _allAvailableBooks.AsEnumerable();
 
             if (!string.IsNullOrWhiteSpace(SearchText))
             {
-                filtered = filtered.Where(b =>
-                    b.Name.ToLower().Contains(SearchText.ToLower()) ||
-                    b.Author.ToLower().Contains(SearchText.ToLower()));
+                string s = SearchText.ToLower();
+                filtered = filtered.Where(b => b.Name.ToLower().Contains(s) || b.Author.ToLower().Contains(s));
+            }
+
+            if (!string.IsNullOrWhiteSpace(SearchLocation))
+            {
+                filtered = filtered.Where(b => b.Location.ToLower().Contains(SearchLocation.ToLower()));
             }
 
             if (!string.IsNullOrWhiteSpace(SelectedGenre) && SelectedGenre != "Все жанры")
@@ -175,11 +177,7 @@ namespace BookCrossing
         {
             var addWindow = new AddBookWindow(CurrentUser);
             addWindow.Owner = Application.Current.MainWindow;
-
-            if (addWindow.ShowDialog() == true)
-            {
-                LoadData();
-            }
+            if (addWindow.ShowDialog() == true) LoadData();
         }
 
         private void DeleteBook(object obj)
@@ -189,7 +187,6 @@ namespace BookCrossing
                 var context = AppDbContext.Instance;
                 context.Books.Remove(book);
                 context.SaveChanges();
-                MyBooks.Remove(book);
                 LoadData();
             }
         }
@@ -233,8 +230,9 @@ namespace BookCrossing
                 var notif = new Notification
                 {
                     IdUser = book.IdUser,
+                    Request = request,
                     Text = $"Новый запрос на книгу '{book.Name}' от {CurrentUser.FullName}",
-                    Type = "Request",
+                    Type = "Запрос",
                     IsRead = false,
                     CreationDate = DateTime.Now
                 };
@@ -270,8 +268,9 @@ namespace BookCrossing
                 var notif = new Notification
                 {
                     IdUser = request.IdInitiator,
+                    Request = request,
                     Text = $"Ваш запрос на книгу '{book?.Name}' одобрен!",
-                    Type = "Approved",
+                    Type = "Одобрено",
                     IsRead = false,
                     CreationDate = DateTime.Now
                 };
@@ -289,13 +288,14 @@ namespace BookCrossing
             {
                 var context = AppDbContext.Instance;
                 request.Status = "Rejected";
-                request.CompletionDate = DateTime.Now;
+                request.CompletionDate = null;
 
                 var notif = new Notification
                 {
                     IdUser = request.IdInitiator,
+                    Request = request,
                     Text = $"Ваш запрос на книгу был отклонен.",
-                    Type = "Rejected",
+                    Type = "Отклонено",
                     IsRead = false,
                     CreationDate = DateTime.Now
                 };
@@ -318,6 +318,52 @@ namespace BookCrossing
                     dbNotif.IsRead = true;
                     context.SaveChanges();
                     LoadData();
+                }
+            }
+        }
+
+        private void LeaveReview(object obj)
+        {
+            if (obj is HistoryRecord record)
+            {
+                User recipient = record.IdSender == CurrentUser.Id ? record.Receiver : record.Sender;
+                if (recipient == null) return;
+
+                var reviewWindow = new AddReviewWindow(CurrentUser, recipient);
+                reviewWindow.Owner = Application.Current.MainWindow;
+                if (reviewWindow.ShowDialog() == true) LoadData();
+            }
+        }
+
+        private void DeleteUser(object obj)
+        {
+            if (obj is User userToDelete)
+            {
+                if (userToDelete.Id == CurrentUser.Id)
+                {
+                    MessageBox.Show("Вы не можете удалить самого себя!", "Ошибка", MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
+                var result = MessageBox.Show($"Вы уверены, что хотите удалить пользователя {userToDelete.FullName}?", "Подтверждение", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                if (result == MessageBoxResult.Yes)
+                {
+                    try
+                    {
+                        var context = AppDbContext.Instance;
+                        var userBooks = context.Books.Where(b => b.IdUser == userToDelete.Id);
+                        context.Books.RemoveRange(userBooks);
+
+                        context.Users.Remove(userToDelete);
+                        context.SaveChanges();
+
+                        MessageBox.Show("Пользователь удален.");
+                        LoadData();
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show("Ошибка удаления: " + ex.Message);
+                    }
                 }
             }
         }

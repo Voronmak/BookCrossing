@@ -17,7 +17,7 @@ namespace BookCrossing.Models
 
         public DateTime CreationDate { get; set; }
 
-        public DateTime CompletionDate { get; set; }
+        public DateTime? CompletionDate { get; set; }
 
         public int IdBook { get; set; }
 
@@ -29,19 +29,17 @@ namespace BookCrossing.Models
 
         public int IdExchangeHistory { get; set; }
 
+        [ForeignKey(nameof(IdRecipient))]
+        public User? Recipient { get; set; }
+
         [ForeignKey(nameof(IdBook))]
         public Book? Book { get; set; }
 
         [ForeignKey(nameof(IdInitiator))]
         public User? Initiator { get; set; }
 
-        [ForeignKey(nameof(IdRecipient))]
-        public User? Recipient { get; set; }
+        public ICollection<Notification> Notifications { get; set; } = new List<Notification>();
 
-        [ForeignKey(nameof(IdNotification))]
-        public Notification? Notification { get; set; }
-
-        [ForeignKey(nameof(IdExchangeHistory))]
         public HistoryRecord? Exchange_History { get; set; }
     }
 }

@@ -6,6 +6,7 @@
         xmlns:local="clr-namespace:BookCrossing.Windows"
         mc:Ignorable="d"
         Title="RegistrationWindow" Height="460" Width="320"
+        WindowStartupLocation="CenterScreen"
         MinHeight="460" MinWidth="320"
         MaxHeight="460" MaxWidth="320">
     <Grid>

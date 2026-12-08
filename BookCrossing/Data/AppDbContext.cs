@@ -38,7 +38,7 @@ namespace BookCrossing.Data
 
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlServer(@"Server=DESKTOP-5OBV7BT\SQLEXPRESS;Database=V6;Trusted_Connection=True;TrustServerCertificate=True;");
+            optionsBuilder.UseSqlServer(@"Server=DESKTOP-5OBV7BT\SQLEXPRESS;Database=V11;Trusted_Connection=True;TrustServerCertificate=True;");
         }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -51,19 +51,6 @@ namespace BookCrossing.Data
             {
                 fk.DeleteBehavior = DeleteBehavior.Restrict;
             }
-
-            modelBuilder.Entity<User>()
-                .HasOne(u => u.Book)
-                .WithMany()
-                .HasForeignKey(u => u.IdBook)
-                .OnDelete(DeleteBehavior.Restrict);
-
-
-            modelBuilder.Entity<User>()
-                .HasOne(u => u.ExchangeHistory)
-                .WithMany()
-                .HasForeignKey(u => u.IdExchangeHistory)
-                .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Review>()
                 .HasOne(r => r.Author)
@@ -85,7 +72,7 @@ namespace BookCrossing.Data
 
             modelBuilder.Entity<Notification>()
                 .HasOne(n => n.Request)
-                .WithMany()
+                .WithMany(e => e.Notifications)
                 .HasForeignKey(n => n.IdRequest)
                 .OnDelete(DeleteBehavior.Restrict);
 
@@ -114,12 +101,6 @@ namespace BookCrossing.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Exchange_Request>()
-                .HasOne(e => e.Book)
-                .WithMany()
-                .HasForeignKey(e => e.IdBook)
-                .OnDelete(DeleteBehavior.Restrict);
-
-            modelBuilder.Entity<Exchange_Request>()
                 .HasOne(e => e.Initiator)
                 .WithMany()
                 .HasForeignKey(e => e.IdInitiator)
@@ -132,9 +113,9 @@ namespace BookCrossing.Data
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Exchange_Request>()
-                .HasOne(e => e.Notification)
+                .HasOne(e => e.Book)
                 .WithMany()
-                .HasForeignKey(e => e.IdNotification)
+                .HasForeignKey(e => e.IdBook)
                 .OnDelete(DeleteBehavior.Restrict);
 
             modelBuilder.Entity<Exchange_Request>()

@@ -249,20 +249,81 @@
                         <StackPanel
                             Orientation="Horizontal"
                             Margin="0,0,0,20">
-                            <TextBox
-                                Width="200"
-                                Padding="8"
-                                Margin="0,0,10,0"
-                                Foreground="{StaticResource DarkText}"
-                                Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+
+                            <Grid
+                                Width="180"
+                                Margin="0,0,10,0">
+                                <TextBox
+                                    Padding="8"
+                                    Foreground="{StaticResource DarkText}"
+                                    Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock
+                                    Text="Название или автор..."
+                                    Foreground="Gray"
+                                    Margin="10,0,0,0"
+                                    VerticalAlignment="Center"
+                                    IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style
+                                            TargetType="TextBlock">
+                                            <Setter
+                                                Property="Visibility"
+                                                Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger
+                                                    Binding="{Binding Text, ElementName=txtSearchText}"
+                                                    Value="">
+                                                    <Setter
+                                                        Property="Visibility"
+                                                        Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+
+                            <Grid
+                                Width="150"
+                                Margin="0,0,10,0">
+                                <TextBox
+                                    x:Name="txtSearchLocation"
+                                    Padding="8"
+                                    Foreground="{StaticResource DarkText}"
+                                    Text="{Binding SearchLocation, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock
+                                    Text="Город / район..."
+                                    Foreground="Gray"
+                                    Margin="10,0,0,0"
+                                    VerticalAlignment="Center"
+                                    IsHitTestVisible="False">
+                                    <TextBlock.Style>
+                                        <Style
+                                            TargetType="TextBlock">
+                                            <Setter
+                                                Property="Visibility"
+                                                Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger
+                                                    Binding="{Binding Text, ElementName=txtSearchLocation}"
+                                                    Value="">
+                                                    <Setter
+                                                        Property="Visibility"
+                                                        Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
 
                             <ComboBox
-                                Width="150"
+                                Width="130"
                                 Padding="8"
-                                Margin="0,0,10,0"
                                 Foreground="{StaticResource DarkText}"
                                 ItemsSource="{Binding Genres}"
                                 SelectedItem="{Binding SelectedGenre}"/>
+
                         </StackPanel>
 
                         <ItemsControl
@@ -279,17 +340,81 @@
                                                 <ColumnDefinition
                                                     Width="Auto"/>
                                                 <ColumnDefinition
+                                                    Width="Auto"/>
+                                                <ColumnDefinition
                                                     Width="*"/>
                                                 <ColumnDefinition
                                                     Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <TextBlock
+
+                                            <Border
                                                 Grid.Column="0"
+                                                Width="50"
+                                                Height="70"
+                                                Background="#E0C05A"
+                                                CornerRadius="4"
+                                                Margin="0,0,15,0">
+                                                <Image
+                                                    Source="{Binding Cover}"
+                                                    Stretch="UniformToFill">
+                                                    <Image.Style>
+                                                        <Style
+                                                            TargetType="Image">
+                                                            <Style.Triggers>
+                                                                <DataTrigger
+                                                                    Binding="{Binding Cover}"
+                                                                    Value="{x:Null}">
+                                                                    <Setter
+                                                                        Property="Visibility"
+                                                                        Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                                <DataTrigger
+                                                                    Binding="{Binding Cover}"
+                                                                    Value="">
+                                                                    <Setter
+                                                                        Property="Visibility"
+                                                                        Value="Collapsed"/>
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Image.Style>
+                                                </Image>
+                                            </Border>
+
+                                            <TextBlock
+                                                Grid.Column="1"
                                                 Text="📘"
                                                 FontSize="30"
-                                                Margin="0,0,15,0"/>
+                                                Margin="0,0,15,0"
+                                                VerticalAlignment="Center">
+                                                <TextBlock.Style>
+                                                    <Style
+                                                        TargetType="TextBlock">
+                                                        <Setter
+                                                            Property="Visibility"
+                                                            Value="Collapsed"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger
+                                                                Binding="{Binding Cover}"
+                                                                Value="{x:Null}">
+                                                                <Setter
+                                                                    Property="Visibility"
+                                                                    Value="Visible"/>
+                                                            </DataTrigger>
+                                                            <DataTrigger
+                                                                Binding="{Binding Cover}"
+                                                                Value="">
+                                                                <Setter
+                                                                    Property="Visibility"
+                                                                    Value="Visible"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </TextBlock.Style>
+                                            </TextBlock>
+
                                             <StackPanel
-                                                Grid.Column="1"
+                                                Grid.Column="2"
                                                 VerticalAlignment="Center">
                                                 <TextBlock
                                                     Text="{Binding Name}"
@@ -300,9 +425,15 @@
                                                     Text="{Binding Author}"
                                                     FontSize="14"
                                                     Foreground="{StaticResource DarkText}"/>
+                                                <TextBlock
+                                                    Text="{Binding Location, StringFormat='📍 {0}'}"
+                                                    FontSize="12"
+                                                    Foreground="{StaticResource DarkText}"
+                                                    Opacity="0.8"/>
                                             </StackPanel>
+
                                             <Button
-                                                Grid.Column="2"
+                                                Grid.Column="3"
                                                 Content="Запросить обмен"
                                                 Command="{Binding DataContext.RequestExchangeCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                 CommandParameter="{Binding}"
@@ -310,7 +441,8 @@
                                                 Foreground="White"
                                                 Padding="10,5"
                                                 BorderThickness="0"
-                                                Cursor="Hand"/>
+                                                Cursor="Hand"
+                                                VerticalAlignment="Center"/>
                                         </Grid>
                                     </Border>
                                 </DataTemplate>
@@ -426,26 +558,46 @@
                                         CornerRadius="8"
                                         Padding="15"
                                         Margin="0,0,0,10">
-                                        <StackPanel>
-                                            <TextBlock
-                                                Text="{Binding CompletionDate, StringFormat='📅 {0:dd.MM.yyyy}'}"
-                                                FontSize="14"
-                                                FontWeight="Bold"
-                                                Foreground="{StaticResource DarkText}"/>
-                                            <TextBlock
-                                                Text="{Binding Book.Name, StringFormat='Книга: {0}'}"
-                                                FontSize="14"
-                                                Foreground="{StaticResource DarkText}"
-                                                Margin="0,5,0,0"/>
-                                            <TextBlock
-                                                Text="{Binding Sender.FullName, StringFormat='От кого: {0}'}"
-                                                FontSize="13"
-                                                Foreground="{StaticResource DarkText}"/>
-                                            <TextBlock
-                                                Text="{Binding Receiver.FullName, StringFormat='Кому: {0}'}"
-                                                FontSize="13"
-                                                Foreground="{StaticResource DarkText}"/>
-                                        </StackPanel>
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition
+                                                    Width="*"/>
+                                                <ColumnDefinition
+                                                    Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel
+                                                Grid.Column="0">
+                                                <TextBlock
+                                                    Text="{Binding CompletionDate, StringFormat='📅 {0:dd.MM.yyyy}'}"
+                                                    FontSize="14"
+                                                    FontWeight="Bold"
+                                                    Foreground="{StaticResource DarkText}"/>
+                                                <TextBlock
+                                                    Text="{Binding Book.Name, StringFormat='Книга: {0}'}"
+                                                    FontSize="14"
+                                                    Foreground="{StaticResource DarkText}"
+                                                    Margin="0,5,0,0"/>
+                                                <TextBlock
+                                                    Text="{Binding Sender.FullName, StringFormat='От кого: {0}'}"
+                                                    FontSize="13"
+                                                    Foreground="{StaticResource DarkText}"/>
+                                                <TextBlock
+                                                    Text="{Binding Receiver.FullName, StringFormat='Кому: {0}'}"
+                                                    FontSize="13"
+                                                    Foreground="{StaticResource DarkText}"/>
+                                            </StackPanel>
+                                            <Button
+                                                Grid.Column="1"
+                                                Content="Оставить отзыв"
+                                                Command="{Binding DataContext.LeaveReviewCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                CommandParameter="{Binding}"
+                                                Background="{StaticResource DarkText}"
+                                                Foreground="White"
+                                                Padding="10,5"
+                                                BorderThickness="0"
+                                                Cursor="Hand"
+                                                VerticalAlignment="Center"/>
+                                        </Grid>
                                     </Border>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
@@ -513,6 +665,7 @@
                                 Foreground="{StaticResource DarkText}"
                                 Text="{Binding CurrentUser.Email, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
+                        
                         <Button
                             Content="Сохранить изменения"
                             Command="{Binding SaveProfileCommand}"

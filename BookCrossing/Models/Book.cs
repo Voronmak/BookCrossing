@@ -21,7 +21,7 @@ namespace BookCrossing.Models
 
         public string ShortDescription { get; set; }
 
-        public byte Cover { get; set; }
+        public string Cover { get; set; }
 
         public string Status { get; set; }
 

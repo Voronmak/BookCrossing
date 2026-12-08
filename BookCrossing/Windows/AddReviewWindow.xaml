@@ -1,12 +1,64 @@
 ﻿<Window x:Class="BookCrossing.Windows.AddReviewWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:BookCrossing.Windows"
-        mc:Ignorable="d"
-        Title="AddReviewWindow" Height="450" Width="800">
-    <Grid>
-        
+        Title="Оставить отзыв"
+        Height="400"
+        Width="350"
+        WindowStartupLocation="CenterOwner"
+        Background="#E0C05A">
+
+    <Grid
+        Margin="20">
+        <StackPanel>
+            <TextBlock
+                Text="Оцените обмен"
+                FontSize="20"
+                FontWeight="Bold"
+                Foreground="#5C4A1A"
+                Margin="0,0,0,15"/>
+
+            <TextBlock
+                Text="Оценка (от 1 до 5):"
+                Foreground="#5C4A1A"
+                Margin="0,0,0,5"/>
+            <ComboBox
+                x:Name="cmbRating"
+                Padding="5"
+                Margin="0,0,0,15"
+                Foreground="#5C4A1A">
+                <ComboBoxItem
+                    Content="5 - Отлично"/>
+                <ComboBoxItem
+                    Content="4 - Хорошо"/>
+                <ComboBoxItem
+                    Content="3 - Нормально"/>
+                <ComboBoxItem
+                    Content="2 - Плохо"/>
+                <ComboBoxItem
+                    Content="1 - Ужасно"/>
+            </ComboBox>
+
+            <TextBlock
+                Text="Комментарий:"
+                Foreground="#5C4A1A"
+                Margin="0,0,0,5"/>
+            <TextBox
+                x:Name="txtComment"
+                Padding="5"
+                Margin="0,0,0,20"
+                Height="80"
+                TextWrapping="Wrap"
+                AcceptsReturn="True"
+                Foreground="#5C4A1A"/>
+
+            <Button
+                Content="Отправить отзыв"
+                Click="BtnSend_Click"
+                Background="#5C4A1A"
+                Foreground="#F5D76E"
+                FontWeight="Bold"
+                Padding="10"
+                Cursor="Hand"/>
+        </StackPanel>
     </Grid>
 </Window>
