@@ -1,14 +1,11 @@
-﻿<Window x:Class="BookCrossing.LoginWindow"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:BookCrossing"
-        mc:Ignorable="d"
+﻿<Window x:Class="BookCrossing.LoginWindow" 
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" 
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" 
+    xmlns:helpers="clr-namespace:BookCrossing.Helpers" 
         Title="Авторизация" Height="300" Width="300"
         WindowStartupLocation="CenterScreen"
-        MinHeight="300" MinWidth="300"
-        MaxHeight="300" MaxWidth="300">
+        MinHeight="320" MinWidth="300"
+        MaxHeight="320" MaxWidth="300">
     <Grid>
         <StackPanel Margin="20" 
                     VerticalAlignment="Center">
@@ -17,47 +14,32 @@
                        FontWeight="Bold" 
                        Margin="0,0,0,15" 
                        Foreground="#8A6D1F"/>
-
             <TextBlock Text="Логин" 
                        Foreground="#8A6D1F"/>
-            <TextBox x:Name="txtLogin" 
+            <TextBox Text="{Binding Login,UpdateSourceTrigger=PropertyChanged}" 
                      Margin="0,2,0,10" 
                      Padding="4"/>
-
             <TextBlock Text="Пароль" 
                        Foreground="#8A6D1F"/>
-            <PasswordBox x:Name="txtPassword" 
+            <PasswordBox helpers:PasswordBoxBehavior.BoundPassword="{Binding Password,Mode=TwoWay,UpdateSourceTrigger=PropertyChanged}" 
                          Margin="0,2,0,10" 
                          Padding="4"/>
-
-            <TextBlock x:Name="lblError" 
-                       Foreground="#FF890303"  
-                       TextWrapping="Wrap" 
-                       Visibility="Collapsed"/>
-
+            <TextBlock Text="{Binding Error}" 
+                       Foreground="#FF890303" 
+                       TextWrapping="Wrap"/>
             <Button Content="Войти" 
-                    x:Name="BtnEnter"
-                    Click="BtnEnter_Click"
-                    Margin="0,10,0,10" 
-                    Padding="6"
+                Command="{Binding LoginCommand}" 
+                    Margin="0,10" 
+                    Padding="6" 
                     Background="#F5D76E" 
                     Foreground="#5C4A1A" 
                     BorderBrush="#E0C05A"/>
-
-            <StackPanel Orientation="Horizontal" 
-                        HorizontalAlignment="Center">
-                <TextBlock Text="Нет аккаунта? " 
-                           Foreground="#8A6D1F"/>
-                <TextBlock Text="Зарегистрироваться" 
-                        x:Name="RegistrationButton"
-                        MouseLeftButtonDown="RegistrationButton_MouseLeftButtonDown"
-                        Background="Transparent" 
-                        Padding="0"
-                        Foreground="#B8860B" 
-                        Cursor="Hand"
-                        MouseEnter="RegistrationButton_MouseEnter"
-                        MouseLeave="RegistrationButton_MouseLeave"/>
-            </StackPanel>
+            <Button Content="Зарегистрироваться" 
+                    Command="{Binding RegistrationCommand}" 
+                    Background="Transparent" 
+                    BorderThickness="0" 
+                    Foreground="#B8860B" 
+                    Cursor="Hand"/>
         </StackPanel>
     </Grid>
 </Window>

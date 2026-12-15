@@ -1,0 +1,109 @@
+﻿using BookCrossing.Infrastructure;
+using BookCrossing.Services;
+using BookCrossing.Data;
+using BookCrossing.Models;
+namespace BookCrossing.ViewModels;
+
+public sealed class AddBookViewModel : ViewModelBase
+{
+    private readonly User user; 
+    private readonly IDialogService dialogs; 
+    private string name = "", author = "", genre = "", year = "", location = "", description = "", cover = "", status = "Новая";
+    public string Name 
+    { 
+        get => name; 
+        set => SetProperty(ref name, value); 
+    }
+    public string Author 
+    { 
+        get => author; 
+        set => SetProperty(ref author, value); 
+    }
+    public string Genre 
+    { 
+        get => genre; 
+        set => SetProperty(ref genre, value); 
+    }
+    public string Year 
+    { 
+        get => year; 
+        set => SetProperty(ref year, value); 
+    }
+    public string Location 
+    { 
+        get => location; 
+        set => SetProperty(ref location, value); 
+    }
+    public string Description 
+    { 
+        get => description; 
+        set => SetProperty(ref description, value); 
+    }
+    public string Cover 
+    { 
+        get => cover; 
+        set => SetProperty(ref cover, value); 
+    }
+    public string Status 
+    { 
+        get => status; 
+        set => SetProperty(ref status, value); 
+    }
+    public string[] Statuses { get; } = { "Новая", "Хорошая", "Потрепанная" };
+    public RelayCommand SelectImageCommand { get; }
+    public RelayCommand SaveCommand { get; }
+    public RelayCommand CancelCommand { get; }
+    public AddBookViewModel(User user, IDialogService d) 
+    { 
+        this.user = user; 
+        dialogs = d; 
+        SelectImageCommand = new(_ => { 
+            var p = d.SelectImage();
+            if (p != null) 
+                Cover = p; 
+        }); 
+        SaveCommand = new(_ => Save()); 
+        CancelCommand = new(_ => d.CloseCurrent()); 
+    }
+    private void Save() 
+    { 
+        if (string.IsNullOrWhiteSpace(Name) || string.IsNullOrWhiteSpace(Author)) 
+        { 
+            dialogs.ShowMessage("Заполните хотя бы название и автора!", "Ошибка");
+            return; 
+        } 
+        if (!int.TryParse(Year, out var y) || y < 1000 || y > DateTime.Now.Year) 
+        { 
+            dialogs.ShowMessage("Введите корректный год издания!", "Ошибка"); 
+            return; 
+        } 
+        if (string.IsNullOrWhiteSpace(Location)) 
+        { 
+            dialogs.ShowMessage("Укажите местоположение книги!", "Ошибка");
+            return; 
+        } 
+        try 
+        { 
+            AppDbContext.Instance.Books.Add(new Book 
+            { 
+                Name = Name.Trim(),
+                Author = Author.Trim(), 
+                Genre = Genre.Trim(), 
+                PublicationYear = new DateTime(y, 1, 1), 
+                Location = Location.Trim(), 
+                ShortDescription = Description.Trim(), 
+                DateAdded = DateTime.Now, 
+                IdUser = user.Id, 
+                Status = Status, 
+                Cover = Cover 
+            }); 
+            AppDbContext.Instance.SaveChanges(); 
+            dialogs.ShowMessage("Книга успешно добавлена!", "Успех"); 
+            System.Windows.Application.Current.Windows.OfType<System.Windows.Window>().FirstOrDefault(w => w.IsActive)!.DialogResult = true; 
+        }
+        catch (Exception ex) 
+        { 
+            dialogs.ShowMessage("Ошибка при сохранении: " + ex.Message, "Ошибка"); 
+        } 
+    }
+}

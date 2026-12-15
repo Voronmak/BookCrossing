@@ -27,7 +27,7 @@ namespace BookCrossing.Models
          
         public int IdNotification { get; set; }
 
-        public int IdExchangeHistory { get; set; }
+        public int? IdExchangeHistory { get; set; }
 
         [ForeignKey(nameof(IdRecipient))]
         public User? Recipient { get; set; }

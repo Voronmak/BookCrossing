@@ -70,7 +70,7 @@
                     Orientation="Horizontal"
                     VerticalAlignment="Center">
                     <TextBlock
-                        Text="⭐ Рейтинг: 4.8"
+                        Text="{Binding CurrentUser.Rating, StringFormat='⭐ Рейтинг: {0:F1}'}"
                         FontSize="16"
                         Foreground="{StaticResource DarkText}"
                         VerticalAlignment="Center"/>
@@ -196,6 +196,11 @@
                                                     FontWeight="Bold"
                                                     FontSize="16"
                                                     Foreground="{StaticResource DarkText}"/>
+                                                <TextBlock 
+                                                    Text="{Binding User.Rating, StringFormat='⭐ Владелец: {0:F1}'}"
+                                                    FontSize="12" 
+                                                    Foreground="{StaticResource DarkText}" 
+                                                    Opacity="0.85"/>
                                                 <TextBlock
                                                     Text="{Binding Author}"
                                                     FontSize="14"
@@ -489,6 +494,12 @@
                                                     Text="{Binding Initiator.FullName, StringFormat='Пользователь {0} хочет забрать книгу'}"
                                                     FontSize="14"
                                                     Foreground="{StaticResource DarkText}"/>
+                                                <TextBlock 
+                                                    Text="{Binding Initiator.Rating, StringFormat='⭐ Рейтинг отправителя: {0:F1}'}"
+                                                    FontSize="12" 
+                                                    Foreground="{StaticResource DarkText}" 
+                                                    Opacity="0.85"/>
+
                                                 <TextBlock
                                                     Text="{Binding Book.Name}"
                                                     FontWeight="Bold"
@@ -665,7 +676,7 @@
                                 Foreground="{StaticResource DarkText}"
                                 Text="{Binding CurrentUser.Email, UpdateSourceTrigger=PropertyChanged}"/>
                         </StackPanel>
-                        
+
                         <Button
                             Content="Сохранить изменения"
                             Command="{Binding SaveProfileCommand}"
@@ -761,6 +772,30 @@
                     </StackPanel>
                 </Border>
             </TabItem>
+            <TabItem Header="⭐ Отзывы обо мне">
+                <Border Background="{StaticResource LightCard}" CornerRadius="10" Padding="20" Margin="0,10,0,0">
+                    <StackPanel>
+                        <TextBlock Text="Отзывы, оставленные вам после обменов" FontSize="18" FontWeight="Bold" Foreground="{StaticResource DarkText}" Margin="0,0,0,15"/>
+                        <ItemsControl ItemsSource="{Binding Reviews}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border Background="{StaticResource MainBg}" CornerRadius="8" Padding="15" Margin="0,0,0,10">
+                                        <StackPanel>
+                                            <DockPanel>
+                                                <TextBlock Text="{Binding Author.FullName}" FontWeight="Bold" Foreground="{StaticResource DarkText}"/>
+                                                <TextBlock Text="{Binding Rating, StringFormat='⭐ {0}/5'}" DockPanel.Dock="Right" FontWeight="Bold" Foreground="{StaticResource DarkText}"/>
+                                            </DockPanel>
+                                            <TextBlock Text="{Binding CreationDate, StringFormat='Дата: {0:dd.MM.yyyy HH:mm}'}" FontSize="11" Opacity="0.7" Foreground="{StaticResource DarkText}" Margin="0,4,0,4"/>
+                                            <TextBlock Text="{Binding Comment}" TextWrapping="Wrap" Foreground="{StaticResource DarkText}"/>
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </TabItem>
+
         </TabControl>
     </Grid>
 </Window>
