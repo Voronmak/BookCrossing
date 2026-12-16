@@ -7,6 +7,10 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Models
 {
+    /// <summary>
+    /// Описывает книгу, её характеристики, 
+    /// владельца и статус модерации
+    /// </summary>
     public class Book
     {
         public int Id { get; set; }

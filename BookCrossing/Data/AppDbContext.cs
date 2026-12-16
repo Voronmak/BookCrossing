@@ -8,6 +8,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BookCrossing.Data
 {
+    /// <summary>
+    /// Контекст Entity Framework Core, 
+    /// предоставляющий доступ к сущностям базы данных
+    /// </summary>
     internal class AppDbContext : DbContext
     {
         private static AppDbContext _instance;
@@ -34,13 +38,22 @@ namespace BookCrossing.Data
 
         public DbSet<User> Users { get; set; }
 
+        ///<summary>
+        /// Выполняет операцию AppDbContext в рамках соответствующего компонента приложения
+        ///</summary>
         private AppDbContext() { }
 
+        ///<summary>
+        /// Настраивает подключение Entity Framework Core к базе данных
+        ///</summary>
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
             optionsBuilder.UseSqlServer(@"Server=KOMPUKTER\SQLEXPRESS;Database=V17;Trusted_Connection=True;TrustServerCertificate=True;");
         }
 
+        ///<summary>
+        /// Настраивает связи и ограничения сущностей модели данных
+        ///</summary>
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             var foreignKeys = modelBuilder.Model.GetEntityTypes()

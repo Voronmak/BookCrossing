@@ -9,8 +9,15 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Services
 {
+    /// <summary>
+    /// Проверяет учётные данные пользователя при входе в приложение
+    /// </summary>
     public sealed class AuthenticationService : IAuthenticationService
     {
+        /// <summary>
+        /// Проверяет подлинность учётных данных операцию Authenticate,
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public User? Authenticate(string login, string password)
         {
             string hash = PasswordHash.HashPassword(password);

@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Services
 {
+    /// <summary>
+    /// Представляет тип IExchangeService и содержит связанную с ним логику приложения
+    /// </summary>
     public interface IExchangeService
     {
         List<Exchange_Request> GetIncomingRequests(int userId);

@@ -8,8 +8,14 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Services
 {
+    /// <summary>
+    /// Управляет уведомлениями пользователей
+    /// </summary>
     public sealed class NotificationService : INotificationService
     {
+        /// <summary>
+        /// Возвращает операцию GetNotifications, обеспечивая соответствующую функцию приложения
+        /// </summary>
         public List<Notification> GetNotifications(int userId)
         {
             return AppDbContext.Instance.Notifications
@@ -17,6 +23,9 @@ namespace BookCrossing.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Отмечает операцию MarkAsRead, обеспечивая соответствующую функцию приложения
+        /// </summary>
         public bool MarkAsRead(int notificationId, int userId)
         {
             var db = AppDbContext.Instance;

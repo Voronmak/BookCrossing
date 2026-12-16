@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Services
 {
+    /// <summary>
+    /// Представляет тип IHistoryService и содержит связанную с ним логику приложения
+    /// </summary>
     public interface IHistoryService
     {
         List<HistoryRecord> GetHistory(int userId);

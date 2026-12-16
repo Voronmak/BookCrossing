@@ -3,70 +3,82 @@ using BookCrossing.Services;
 using BookCrossing.Models;
 namespace BookCrossing.ViewModels;
 
+/// <summary>
+/// Управляет заполнением и сохранением формы добавления книги
+/// </summary>
 public sealed class AddBookViewModel : ViewModelBase
 {
-    private readonly User user; 
+    private readonly User user;
     private readonly IDialogService dialogs;
     private readonly IBookService bookService;
     private string name = "", author = "", genre = "", year = "", location = "", description = "", cover = "", status = "Новая";
-    public string Name 
-    { 
-        get => name; 
-        set => SetProperty(ref name, value); 
+    public string Name
+    {
+        get => name;
+        set => SetProperty(ref name, value);
     }
-    public string Author 
-    { 
-        get => author; 
-        set => SetProperty(ref author, value); 
+    public string Author
+    {
+        get => author;
+        set => SetProperty(ref author, value);
     }
-    public string Genre 
-    { 
-        get => genre; 
-        set => SetProperty(ref genre, value); 
+    public string Genre
+    {
+        get => genre;
+        set => SetProperty(ref genre, value);
     }
-    public string Year 
-    { 
-        get => year; 
-        set => SetProperty(ref year, value); 
+    public string Year
+    {
+        get => year;
+        set => SetProperty(ref year, value);
     }
-    public string Location 
-    { 
-        get => location; 
-        set => SetProperty(ref location, value); 
+    public string Location
+    {
+        get => location;
+        set => SetProperty(ref location, value);
     }
-    public string Description 
-    { 
-        get => description; 
-        set => SetProperty(ref description, value); 
+    public string Description
+    {
+        get => description;
+        set => SetProperty(ref description, value);
     }
-    public string Cover 
-    { 
-        get => cover; 
-        set => SetProperty(ref cover, value); 
+    public string Cover
+    {
+        get => cover;
+        set => SetProperty(ref cover, value);
     }
-    public string Status 
-    { 
-        get => status; 
-        set => SetProperty(ref status, value); 
+    public string Status
+    {
+        get => status;
+        set => SetProperty(ref status, value);
     }
     public string[] Statuses { get; } = { "Новая", "Хорошая", "Потрепанная" };
     public RelayCommand SelectImageCommand { get; }
     public RelayCommand SaveCommand { get; }
     public RelayCommand CancelCommand { get; }
-    public AddBookViewModel(User user, IDialogService d, IBookService bookService) 
-    { 
+
+    /// <summary>
+    /// Добавляет операцию AddBookViewModel, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
+    public AddBookViewModel(User user, IDialogService d, IBookService bookService)
+    {
         this.user = user;
         this.bookService = bookService;
-        dialogs = d; 
-        SelectImageCommand = new(_ => { 
+        dialogs = d;
+        SelectImageCommand = new(_ => {
             var p = d.SelectImage();
-            if (p != null) 
-                Cover = p; 
-        }); 
-        SaveCommand = new(_ => Save()); 
-        CancelCommand = new(_ => d.CloseCurrent()); 
+            if (p != null)
+                Cover = p;
+        });
+        SaveCommand = new(_ => Save());
+        CancelCommand = new(_ => d.CloseCurrent());
     }
 
+    /// <summary>
+    /// Сохраняет операцию Save, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     private void Save()
     {
         string enteredName = Name?.Trim() ?? "";

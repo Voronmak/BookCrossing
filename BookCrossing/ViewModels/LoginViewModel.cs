@@ -6,6 +6,9 @@ using BookCrossing.Services;
 
 namespace BookCrossing.ViewModels;
 
+/// <summary>
+/// Управляет вводом учётных данных и выполнением авторизации пользователя
+/// </summary>
 public sealed class LoginViewModel : ViewModelBase
 {
     private readonly IDialogService dialogs;
@@ -36,6 +39,10 @@ public sealed class LoginViewModel : ViewModelBase
     public RelayCommand LoginCommand { get; }
     public RelayCommand RegistrationCommand { get; }
 
+    /// <summary>
+    /// Выполняет вход операцию LoginViewModel, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     public LoginViewModel(
         IDialogService dialogs,
         IAuthenticationService authentication)
@@ -50,6 +57,10 @@ public sealed class LoginViewModel : ViewModelBase
             _ => this.dialogs.ShowRegistration());
     }
 
+    /// <summary>
+    /// Проверяет подлинность учётных данных операцию Authenticate,
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     private void Authenticate(object? parameter)
     {
         string enteredLogin = Login?.Trim() ?? string.Empty;

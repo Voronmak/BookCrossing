@@ -74,6 +74,32 @@
                         FontSize="16"
                         Foreground="{StaticResource DarkText}"
                         VerticalAlignment="Center"/>
+                    <Button Content=" Справка"
+                        Command="{Binding ShowAboutCommand}"
+                        Background="Transparent"
+                        BorderThickness="0"
+                        Foreground="#5C4A1A"
+                        FontSize="15"
+                        Padding="10,5"
+                        Cursor="Hand"
+                        FocusVisualStyle="{x:Null}">
+                        <Button.Style>
+                            <Style TargetType="Button">
+                                <Setter Property="Background" Value="Transparent"/>
+                                <Setter Property="BorderThickness" Value="0"/>
+                                <Setter Property="Foreground" Value="#5C4A1A"/>
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="Button">
+                                            <ContentPresenter
+                                                         HorizontalAlignment="Center"
+                                                         VerticalAlignment="Center"/>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </Button.Style>
+                    </Button>
                     <Button
                         Content="Выйти"
                         Command="{Binding LogoutCommand}"
@@ -698,6 +724,7 @@
                     CornerRadius="10"
                     Padding="20"
                     Margin="0,10,0,0">
+                    <ScrollViewer>
                     <StackPanel>
                         <TextBlock
                             Text="Уведомления"
@@ -705,8 +732,8 @@
                             FontWeight="Bold"
                             Foreground="{StaticResource DarkText}"
                             Margin="0,0,0,15"/>
-
-                        <ItemsControl
+                        
+                            <ItemsControl
                             ItemsSource="{Binding Notifications}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
@@ -769,7 +796,9 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
+                        
                     </StackPanel>
+                    </ScrollViewer>
                 </Border>
             </TabItem>
             <TabItem Header="⭐ Отзывы обо мне">

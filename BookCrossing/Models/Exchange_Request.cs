@@ -9,6 +9,9 @@ namespace BookCrossing.Models
 {
     public class Exchange_Request
     {
+        /// <summary>
+        /// Описывает заявку пользователя на обмен книгой и её состояние
+        /// </summary>
         public int ID { get; set; }
 
         public string Message { get; set; }

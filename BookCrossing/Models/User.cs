@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Models
 {
+    /// <summary>
+    /// Описывает учётную запись пользователя и его профиль
+    /// </summary>
     public class User
     {
         public int Id { get; set; }

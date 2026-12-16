@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Models
 {
+    /// <summary>
+    /// Описывает уведомление, адресованное пользователю
+    /// </summary>
     public class Notification
     {
         public int Id { get; set; }

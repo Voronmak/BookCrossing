@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Models
 {
+    /// <summary>
+    /// Хранит сведения о завершённом обмене книгами
+    /// </summary>
     public class HistoryRecord
     {
         public int Id { get; set; }

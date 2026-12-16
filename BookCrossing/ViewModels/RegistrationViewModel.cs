@@ -7,6 +7,9 @@ using System.Text.RegularExpressions;
 
 namespace BookCrossing.ViewModels;
 
+/// <summary>
+/// Управляет вводом данных и выполнением регистрации пользователя
+/// </summary>
 public sealed class RegistrationViewModel : ViewModelBase
 {
     private readonly IDialogService dialogs;
@@ -18,40 +21,44 @@ public sealed class RegistrationViewModel : ViewModelBase
     private string email = string.Empty;
     private string error = string.Empty;
 
-    public string Login 
-    { 
-        get => login; 
-        set => SetProperty(ref login, value); 
+    public string Login
+    {
+        get => login;
+        set => SetProperty(ref login, value);
     }
-    public string Password 
-    { 
-        get => password; 
-        set => SetProperty(ref password, value); 
+    public string Password
+    {
+        get => password;
+        set => SetProperty(ref password, value);
     }
-    public string ConfirmPassword 
-    { 
-        get => confirmPassword; 
-        set => SetProperty(ref confirmPassword, value); 
+    public string ConfirmPassword
+    {
+        get => confirmPassword;
+        set => SetProperty(ref confirmPassword, value);
     }
-    public string FullName 
-    { 
-        get => fullName; 
-        set => SetProperty(ref fullName, value); 
+    public string FullName
+    {
+        get => fullName;
+        set => SetProperty(ref fullName, value);
     }
-    public string Email 
-    { 
-        get => email; 
-        set => SetProperty(ref email, value); 
+    public string Email
+    {
+        get => email;
+        set => SetProperty(ref email, value);
     }
-    public string Error 
-    { 
-        get => error; 
-        set => SetProperty(ref error, value); 
+    public string Error
+    {
+        get => error;
+        set => SetProperty(ref error, value);
     }
 
     public RelayCommand RegisterCommand { get; }
     public RelayCommand LoginCommand { get; }
 
+    /// <summary>
+    /// Выполняет операцию RegistrationViewModel, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     public RegistrationViewModel(IDialogService dialogs, IRegistrationService registrationService)
     {
         this.dialogs = dialogs;
@@ -61,6 +68,10 @@ public sealed class RegistrationViewModel : ViewModelBase
     }
 
 
+    /// <summary>
+    /// Регистрирует операцию Register, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     private void Register(object? parameter)
     {
         string enteredLogin = Login?.Trim() ?? string.Empty;

@@ -7,8 +7,15 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Hash
 {
+    /// <summary>
+    /// Содержит средства криптографического хеширования паролей
+    /// </summary>
     public static class PasswordHash
     {
+        /// <summary>
+        /// Вычисляет хеш операцию HashPassword, 
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public static string HashPassword(string password)
         {
             using (var sha256 = SHA256.Create())

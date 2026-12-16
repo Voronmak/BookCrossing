@@ -9,8 +9,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BookCrossing.Services
 {
+    /// <summary>
+    /// Обрабатывает отзывы пользователей после обмена книгами
+    /// </summary>
     public sealed class ReviewService : IReviewService
     {
+        /// <summary>
+        /// Возвращает операцию GetReviews, 
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public List<Review> GetReviews(int userId)
         {
             return AppDbContext.Instance.Reviews
@@ -20,6 +27,10 @@ namespace BookCrossing.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Выполняет операцию HasReview, 
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public bool HasReview(int historyId, int authorId)
         {
             return AppDbContext.Instance.Reviews.Any(x =>

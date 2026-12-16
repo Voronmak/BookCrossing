@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Models
 {
+    /// <summary>
+    /// Хранит отзыв, оценку и сведения об авторе и получателе
+    /// </summary>
     public class Review
     {
         public int Id { get; set; }

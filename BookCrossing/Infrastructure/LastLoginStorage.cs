@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Infrastructure
 {
+    /// <summary>
+    /// Сохраняет и загружает логин последнего пользователя из локального файла
+    /// </summary>
     public static class LastLoginStorage
     {
         private static readonly string Folder =
@@ -17,6 +20,10 @@ namespace BookCrossing.Infrastructure
         private static readonly string FilePath =
             Path.Combine(Folder, "last-login.txt");
 
+        /// <summary>
+        /// Загружает операцию, 
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public static string Load()
         {
             try
@@ -31,6 +38,10 @@ namespace BookCrossing.Infrastructure
             }
         }
 
+        /// <summary>
+        /// Сохраняет операцию, 
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public static void Save(string login)
         {
             try

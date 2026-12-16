@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Services
 {
+    /// <summary>
+    /// Представляет тип IUserService и содержит связанную с ним логику приложения
+    /// </summary>
     public interface IUserService
     {
         User? GetById(int userId);

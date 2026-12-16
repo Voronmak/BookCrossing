@@ -10,7 +10,7 @@ using BookCrossing.Models;
 namespace BookCrossing.ViewModels;
 
 /// <summary>
-/// Состояние главного окна и команды управления библиотекой и обменами.
+/// Состояние главного окна и команды управления библиотекой и обменами
 /// </summary>
 public sealed class MainViewModel : ViewModelBase
 {
@@ -110,7 +110,12 @@ public sealed class MainViewModel : ViewModelBase
     public RelayCommand DeleteUserCommand { get; }
     public RelayCommand ApproveBookCommand { get; }
     public RelayCommand RejectBookCommand { get; }
+    public RelayCommand ShowAboutCommand { get; }
 
+    /// <summary>
+    /// Выполняет операцию MainViewModel, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     public MainViewModel(User user, IDialogService d, IBookService bookService, IUserService userService, IExchangeService exchangeService, IHistoryService historyService, INotificationService notificationService, IReviewService reviewService)
     {
         CurrentUser = user;
@@ -122,11 +127,10 @@ public sealed class MainViewModel : ViewModelBase
         this.notificationService = notificationService;
         this.reviewService = reviewService;
 
-        AddBookCommand = new(_ =>
-        {
-            if (d.ShowAddBook(CurrentUser))
-                LoadData();
-        });
+        ShowAboutCommand = new RelayCommand(
+            _ => dialogs.ShowAbout());
+
+        AddBookCommand = new RelayCommand(_ => AddBook());
 
         DeleteBookCommand = new(DeleteBook);
         SaveProfileCommand = new(_ => SaveProfile());
@@ -146,6 +150,10 @@ public sealed class MainViewModel : ViewModelBase
         LoadData();
     }
 
+    /// <summary>
+    /// Загружает операцию LoadDataInternal, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     private void LoadDataInternal()
     {
         CurrentUser = userService.GetById(CurrentUser.Id) ?? CurrentUser;
@@ -234,6 +242,10 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Загружает операцию LoadData, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     private void LoadData()
     {
         try
@@ -255,6 +267,10 @@ public sealed class MainViewModel : ViewModelBase
     }
 
 
+    /// <summary>
+    /// Фильтрует операцию FilterBooks, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     private void FilterBooks()
     {
         IEnumerable<Book> q = allAvailable;
@@ -291,6 +307,32 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(AvailableBooks));
     }
 
+    /// <summary>
+    /// Открывает окно добавления книги и обновляет данные после сохранения
+    /// </summary>
+    private void AddBook()
+    {
+        try
+        {
+            bool result = dialogs.ShowAddBook(CurrentUser);
+
+            if (result)
+            {
+                LoadData();
+            }
+        }
+        catch (Exception ex)
+        {
+            dialogs.ShowMessage(
+                "Не удалось открыть окно добавления книги: " + ex.Message,
+                "Ошибка");
+        }
+    }
+
+    /// <summary>
+    /// Удаляет операцию DeleteBook,
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     private void DeleteBook(object? p)
     {
         if (p is not Book b)
@@ -320,6 +362,10 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Сохраняет операцию SaveProfile, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     private void SaveProfile()
     {
         string enteredName = CurrentUser.FullName?.Trim() ?? "";
@@ -382,6 +428,10 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Создаёт запрос операцию RequestExchange, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     private void RequestExchange(object? p)
     {
         if (p is not Book book)
@@ -414,6 +464,10 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Принимает операцию AcceptRequest, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     private void AcceptRequest(object? p)
     {
         if (p is not Exchange_Request request)
@@ -447,6 +501,10 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Отклоняет операцию RejectRequest, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     private void RejectRequest(object? p)
     {
         if (p is not Exchange_Request request)
@@ -480,6 +538,10 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Отмечает операцию MarkRead, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     private void MarkRead(object? p)
     {
         if (p is not Notification notification)
@@ -504,6 +566,10 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Добавляет операцию LeaveReview, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     private void LeaveReview(object? p)
     {
         if (p is not HistoryRecord h)
@@ -533,6 +599,10 @@ public sealed class MainViewModel : ViewModelBase
             LoadData();
     }
 
+    /// <summary>
+    /// Удаляет операцию DeleteUser,
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     private void DeleteUser(object? p)
     {
         if (p is not User u)
@@ -575,6 +645,10 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Загружает операцию LoadStatistics, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     private void LoadStatistics()
     {
         var statistics = historyService.GetStatistics(CurrentUser.Id);
@@ -588,6 +662,10 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(BooksGiven));
     }
 
+    /// <summary>
+    /// Одобряет операцию ApproveBook, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     private void ApproveBook(object? parameter)
     {
         if (parameter is not Book book || !IsAdmin)
@@ -611,6 +689,10 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
+    /// <summary>
+    /// Отклоняет операцию RejectBook, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     private void RejectBook(object? parameter)
     {
         if (parameter is not Book book || !IsAdmin)

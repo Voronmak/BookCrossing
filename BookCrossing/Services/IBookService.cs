@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Services
 {
+    /// <summary>
+    /// Представляет тип IBookService и содержит связанную с ним логику приложения
+    /// </summary>
     public interface IBookService
     {
         List<Book> GetMyBooks(int userId);

@@ -9,14 +9,26 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BookCrossing.Services
 {
+    /// <summary>
+    /// Предоставляет операции получения, 
+    /// изменения и удаления пользовательских данных
+    /// </summary>
     public sealed class UserService : IUserService
     {
+        /// <summary>
+        /// Возвращает операцию GetById, 
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public User? GetById(int userId)
         {
             return AppDbContext.Instance.Users
                 .FirstOrDefault(u => u.Id == userId);
         }
 
+        /// <summary>
+        /// Обновляет операцию UpdateProfile,
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public bool UpdateProfile(User user)
         {
             var db = AppDbContext.Instance;
@@ -32,6 +44,10 @@ namespace BookCrossing.Services
             return true;
         }
 
+        /// <summary>
+        /// Удаляет операцию DeleteUser, 
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public bool DeleteUser(int userId)
         {
             var db = AppDbContext.Instance;
@@ -45,6 +61,10 @@ namespace BookCrossing.Services
             return true;
         }
 
+        /// <summary>
+        /// Возвращает операцию GetAllUsers, 
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public List<User> GetAllUsers()
         {
             return AppDbContext.Instance.Users
@@ -52,6 +72,10 @@ namespace BookCrossing.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Выполняет операцию EmailExists, 
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public bool EmailExists(string email, int exceptUserId)
         {
             return AppDbContext.Instance.Users.Any(u =>

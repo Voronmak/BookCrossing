@@ -6,8 +6,16 @@ using BookCrossing.Data;
 using BookCrossing.Hash;
 namespace BookCrossing;
 
+/// <summary>
+/// Запускает приложение, настраивает базовые данные 
+/// и открывает окно авторизации
+/// </summary>
 public partial class App : Application
 {
+    /// <summary>
+    /// Обрабатывает событие операцию OnStartup, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     protected override void OnStartup(StartupEventArgs e) 
     { base.OnStartup(e); 
         var db = AppDbContext.Instance;

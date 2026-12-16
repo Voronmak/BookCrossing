@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Services
 {
+    /// <summary>
+    /// Представляет тип IReviewService и содержит связанную с ним логику приложения
+    /// </summary>
     public interface IReviewService
     {
         List<Review> GetReviews(int userId);

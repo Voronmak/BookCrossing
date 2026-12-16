@@ -7,6 +7,9 @@ using System.Threading.Tasks;
 
 namespace BookCrossing.Models
 {
+    /// <summary>
+    /// Описывает роль пользователя в приложении
+    /// </summary>
     public class Role
     {
         public int Id { get; set; }

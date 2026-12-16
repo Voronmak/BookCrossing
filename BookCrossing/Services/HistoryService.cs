@@ -9,8 +9,15 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BookCrossing.Services
 {
+    /// <summary>
+    /// Предоставляет историю и статистику обменов книгами
+    /// </summary>
     public sealed class HistoryService : IHistoryService
     {
+        /// <summary>
+        /// Возвращает операцию GetHistory, 
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public List<HistoryRecord> GetHistory(int userId)
         {
             return AppDbContext.Instance.HistoryRecords

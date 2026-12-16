@@ -9,8 +9,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BookCrossing.Services
 {
+    /// <summary>
+    /// Реализует операции получения, добавления,
+    /// удаления и модерации книг
+    /// </summary>
     public sealed class BookService : IBookService
     {
+        /// <summary>
+        /// Возвращает операцию GetMyBooks, 
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public List<Book> GetMyBooks(int userId)
         {
             return AppDbContext.Instance.Books
@@ -18,6 +26,10 @@ namespace BookCrossing.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Возвращает операцию GetAvailableBooks,
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public List<Book> GetAvailableBooks(int userId)
         {
             return AppDbContext.Instance.Books
@@ -28,6 +40,10 @@ namespace BookCrossing.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Возвращает операцию GetBooksForModeration,
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public List<Book> GetBooksForModeration()
         {
             return AppDbContext.Instance.Books
@@ -36,12 +52,20 @@ namespace BookCrossing.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Добавляет операцию AddBook,
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public void AddBook(Book book)
         {
             AppDbContext.Instance.Books.Add(book);
             AppDbContext.Instance.SaveChanges();
         }
 
+        /// <summary>
+        /// Удаляет операцию DeleteBook, 
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public bool DeleteBook(int bookId)
         {
             var db = AppDbContext.Instance;
@@ -71,6 +95,10 @@ namespace BookCrossing.Services
             return true;
         }
 
+        /// <summary>
+        /// Устанавливает операцию SetModerationStatus, 
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public bool SetModerationStatus(int bookId, string status)
         {
             var db = AppDbContext.Instance;

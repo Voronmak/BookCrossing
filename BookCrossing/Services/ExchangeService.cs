@@ -9,8 +9,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace BookCrossing.Services
 {
+    /// <summary>
+    /// Управляет созданием, 
+    /// принятием и отклонением заявок на обмен книгами
+    /// </summary>
     public sealed class ExchangeService : IExchangeService
     {
+        /// <summary>
+        /// Возвращает операцию GetIncomingRequests, 
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public List<Exchange_Request> GetIncomingRequests(int userId)
         {
             return AppDbContext.Instance.Exchange_Requests
@@ -21,6 +29,10 @@ namespace BookCrossing.Services
                 .ToList();
         }
 
+        /// <summary>
+        /// Создаёт операцию CreateRequest, 
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public bool CreateRequest(int bookId, int userId, string fullName)
         {
             var db = AppDbContext.Instance;
@@ -63,6 +75,10 @@ namespace BookCrossing.Services
             return true;
         }
 
+        /// <summary>
+        /// Принимает операцию AcceptRequest, 
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public bool AcceptRequest(int requestId, int userId)
         {
             var db = AppDbContext.Instance;
@@ -108,6 +124,10 @@ namespace BookCrossing.Services
             return true;
         }
 
+        /// <summary>
+        /// Отклоняет операцию RejectRequest, 
+        /// обеспечивая соответствующую функцию приложения
+        /// </summary>
         public bool RejectRequest(int requestId, int userId)
         {
             var db = AppDbContext.Instance;

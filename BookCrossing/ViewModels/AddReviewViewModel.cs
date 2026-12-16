@@ -8,6 +8,9 @@ using BookCrossing.Services;
 
 namespace BookCrossing.ViewModels;
 
+/// <summary>
+/// Управляет созданием отзыва о пользователе.
+/// </summary>
 public sealed class AddReviewViewModel : ViewModelBase
 {
     private readonly User author;
@@ -23,6 +26,10 @@ public sealed class AddReviewViewModel : ViewModelBase
     public RelayCommand SendCommand { get; }
     public RelayCommand CancelCommand { get; }
 
+    /// <summary>
+    /// Добавляет операцию AddReviewViewModel, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     public AddReviewViewModel(User author, User recipient, HistoryRecord history, IDialogService dialogs)
     {
         this.author = author;
@@ -33,6 +40,10 @@ public sealed class AddReviewViewModel : ViewModelBase
         CancelCommand = new(_ => dialogs.CloseCurrent());
     }
 
+    /// <summary>
+    /// Выполняет операцию Send, 
+    /// обеспечивая соответствующую функцию приложения
+    /// </summary>
     private void Send()
     {
         if (Rating < 1 || Rating > 5)
