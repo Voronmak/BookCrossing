@@ -53,6 +53,10 @@ public sealed class MainViewModel : ViewModelBase
 
     public ObservableCollection<string> Genres { get; private set; } = new();
 
+    public ObservableCollection<Book> BooksForModeration { get; private set; } = new();
+
+    public bool IsAdmin => CurrentUser?.IdRole == 2;
+
     public string SearchText
     {
         get => searchText;
@@ -93,6 +97,8 @@ public sealed class MainViewModel : ViewModelBase
     public RelayCommand MarkNotificationReadCommand { get; }
     public RelayCommand LeaveReviewCommand { get; }
     public RelayCommand DeleteUserCommand { get; }
+    public RelayCommand ApproveBookCommand { get; }
+    public RelayCommand RejectBookCommand { get; }
 
     public MainViewModel(User user, IDialogService d)
     {
@@ -117,6 +123,9 @@ public sealed class MainViewModel : ViewModelBase
         LeaveReviewCommand = new(LeaveReview);
         DeleteUserCommand = new(DeleteUser);
 
+        ApproveBookCommand = new(ApproveBook);
+        RejectBookCommand = new(RejectBook);
+
         LoadData();
     }
 
@@ -137,7 +146,9 @@ public sealed class MainViewModel : ViewModelBase
         allAvailable = new ObservableCollection<Book>(
             c.Books
                 .Include(b => b.User)
-                .Where(b => b.IdUser != CurrentUser.Id)
+                .Where(b =>
+            b.IdUser != CurrentUser.Id &&
+            b.ModerationStatus == "Одобрена")
                 .ToList()
         );
 
@@ -151,6 +162,23 @@ public sealed class MainViewModel : ViewModelBase
 
         OnPropertyChanged(nameof(MyBooks));
         OnPropertyChanged(nameof(Genres));
+        OnPropertyChanged(nameof(IsAdmin));
+
+        if (IsAdmin)
+        {
+            BooksForModeration = new ObservableCollection<Book>(
+                c.Books
+                    .Include(b => b.User)
+                    .Where(b => b.ModerationStatus == "На проверке")
+                    .ToList()
+            );
+        }
+        else
+        {
+            BooksForModeration.Clear();
+        }
+
+        OnPropertyChanged(nameof(BooksForModeration));
 
         FilterBooks();
 
@@ -493,5 +521,61 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(TotalExchanges));
         OnPropertyChanged(nameof(BooksReceived));
         OnPropertyChanged(nameof(BooksGiven));
+    }
+
+    private void ApproveBook(object? parameter)
+    {
+        if (parameter is not Book book)
+            return;
+
+        if (!IsAdmin)
+            return;
+
+        var c = AppDbContext.Instance;
+        var dbBook = c.Books.Find(book.Id);
+
+        if (dbBook == null ||
+            dbBook.ModerationStatus != "На проверке")
+        {
+            dialogs.ShowMessage("Книга уже обработана или не найдена.");
+            LoadData();
+            return;
+        }
+
+        dbBook.ModerationStatus = "Одобрена";
+
+        c.SaveChanges();
+
+        dialogs.ShowMessage("Книга одобрена и опубликована.");
+
+        LoadData();
+    }
+
+    private void RejectBook(object? parameter)
+    {
+        if (parameter is not Book book)
+            return;
+
+        if (!IsAdmin)
+            return;
+
+        var c = AppDbContext.Instance;
+        var dbBook = c.Books.Find(book.Id);
+
+        if (dbBook == null ||
+            dbBook.ModerationStatus != "На проверке")
+        {
+            dialogs.ShowMessage("Книга уже обработана или не найдена.");
+            LoadData();
+            return;
+        }
+
+        dbBook.ModerationStatus = "Отклонена";
+
+        c.SaveChanges();
+
+        dialogs.ShowMessage("Книга отклонена.");
+
+        LoadData();
     }
 }

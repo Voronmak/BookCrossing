@@ -83,20 +83,21 @@ public sealed class AddBookViewModel : ViewModelBase
             return; 
         } 
         try 
-        { 
-            AppDbContext.Instance.Books.Add(new Book 
-            { 
+        {
+            AppDbContext.Instance.Books.Add(new Book
+            {
                 Name = Name.Trim(),
-                Author = Author.Trim(), 
-                Genre = Genre.Trim(), 
-                PublicationYear = new DateTime(y, 1, 1), 
-                Location = Location.Trim(), 
-                ShortDescription = Description.Trim(), 
-                DateAdded = DateTime.Now, 
-                IdUser = user.Id, 
-                Status = Status, 
-                Cover = Cover 
-            }); 
+                Author = Author.Trim(),
+                Genre = Genre.Trim(),
+                PublicationYear = new DateTime(y, 1, 1),
+                Location = Location.Trim(),
+                ShortDescription = Description.Trim(),
+                DateAdded = DateTime.Now,
+                IdUser = user.Id,
+                Status = Status,
+                ModerationStatus = "На проверке",
+                Cover = Cover
+            });
             AppDbContext.Instance.SaveChanges(); 
             dialogs.ShowMessage("Книга успешно добавлена!", "Успех"); 
             System.Windows.Application.Current.Windows.OfType<System.Windows.Window>().FirstOrDefault(w => w.IsActive)!.DialogResult = true; 

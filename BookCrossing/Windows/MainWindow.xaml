@@ -890,6 +890,128 @@
                     </StackPanel>
                 </Border>
             </TabItem>
+
+            <TabItem Header="🛡 Модерация">
+                <TabItem.Style>
+                    <Style TargetType="TabItem">
+                        <Setter Property="Visibility" Value="Visible"/>
+                        <Style.Triggers>
+                            <DataTrigger
+                    Binding="{Binding IsAdmin}"
+                    Value="False">
+                                <Setter
+                        Property="Visibility"
+                        Value="Collapsed"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TabItem.Style>
+
+                <Border
+        Background="{StaticResource LightCard}"
+        CornerRadius="10"
+        Padding="20"
+        Margin="0,10,0,0">
+
+                    <StackPanel>
+                        <TextBlock
+                Text="Книги, ожидающие проверки"
+                FontSize="18"
+                FontWeight="Bold"
+                Foreground="{StaticResource DarkText}"
+                Margin="0,0,0,15"/>
+
+                        <ItemsControl ItemsSource="{Binding BooksForModeration}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border
+                            Background="{StaticResource MainBg}"
+                            CornerRadius="8"
+                            Padding="15"
+                            Margin="0,0,0,10">
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <StackPanel Grid.Column="0">
+                                                <TextBlock
+                                        Text="{Binding Name}"
+                                        FontSize="16"
+                                        FontWeight="Bold"
+                                        Foreground="{StaticResource DarkText}"/>
+
+                                                <TextBlock
+                                        Text="{Binding Author, StringFormat='Автор: {0}'}"
+                                        Foreground="{StaticResource DarkText}"/>
+
+                                                <TextBlock
+                                        Text="{Binding Genre, StringFormat='Жанр: {0}'}"
+                                        Foreground="{StaticResource DarkText}"/>
+
+                                                <TextBlock
+                                        Text="{Binding User.FullName, StringFormat='Владелец: {0}'}"
+                                        Foreground="{StaticResource DarkText}"/>
+
+                                                <TextBlock
+                                        Text="{Binding ShortDescription}"
+                                        TextWrapping="Wrap"
+                                        Foreground="{StaticResource DarkText}"
+                                        Margin="0,5,0,0"/>
+                                            </StackPanel>
+
+                                            <StackPanel
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center">
+
+                                                <Button
+                                        Content="✔ Одобрить"
+                                        Command="{Binding DataContext.ApproveBookCommand,
+                                            RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}"
+                                        Background="#4CAF50"
+                                        Foreground="White"
+                                        Padding="10,5"
+                                        Margin="5"/>
+
+                                                <Button
+                                        Content="✖ Отклонить"
+                                        Command="{Binding DataContext.RejectBookCommand,
+                                            RelativeSource={RelativeSource AncestorType=Window}}"
+                                        CommandParameter="{Binding}"
+                                        Background="#F44336"
+                                        Foreground="White"
+                                        Padding="10,5"
+                                        Margin="5"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <TextBlock
+                Text="Нет книг, ожидающих проверки."
+                Foreground="{StaticResource DarkText}"
+                Margin="0,10,0,0">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Visibility" Value="Collapsed"/>
+                                    <Style.Triggers>
+                                        <DataTrigger
+                                Binding="{Binding BooksForModeration.Count}"
+                                Value="0">
+                                            <Setter Property="Visibility" Value="Visible"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                    </StackPanel>
+                </Border>
+            </TabItem>
         </TabControl>
     </Grid>
 </Window>

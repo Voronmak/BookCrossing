@@ -25,6 +25,8 @@ namespace BookCrossing.Models
 
         public string Status { get; set; }
 
+        public string ModerationStatus { get; set; } = "На проверке";
+
         public string Location { get; set; }
 
         public DateTime DateAdded { get; set; }
