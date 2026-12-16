@@ -15,6 +15,12 @@ namespace BookCrossing.ViewModels;
 /// </summary>
 public sealed class MainViewModel : ViewModelBase
 {
+    public int TotalExchanges { get; private set; }
+
+    public int BooksReceived { get; private set; }
+
+    public int BooksGiven { get; private set; }
+
     private readonly IDialogService dialogs;
 
     private ObservableCollection<Book> allAvailable = new();
@@ -119,6 +125,8 @@ public sealed class MainViewModel : ViewModelBase
         var c = AppDbContext.Instance;
 
         CurrentUser = c.Users.Find(CurrentUser.Id) ?? CurrentUser;
+
+        LoadStatistics();
 
         MyBooks = new ObservableCollection<Book>(
             c.Books
@@ -462,5 +470,28 @@ public sealed class MainViewModel : ViewModelBase
                 "Ошибка удаления: " + ex.Message,
                 "Ошибка");
         }
+    }
+
+    private void LoadStatistics()
+    {
+        var c = AppDbContext.Instance;
+
+        var records = c.HistoryRecords
+            .Where(x =>
+                x.IdSender == CurrentUser.Id ||
+                x.IdReceiver == CurrentUser.Id)
+            .ToList();
+
+        TotalExchanges = records.Count;
+
+        BooksReceived = records.Count(x =>
+            x.IdReceiver == CurrentUser.Id);
+
+        BooksGiven = records.Count(x =>
+            x.IdSender == CurrentUser.Id);
+
+        OnPropertyChanged(nameof(TotalExchanges));
+        OnPropertyChanged(nameof(BooksReceived));
+        OnPropertyChanged(nameof(BooksGiven));
     }
 }
