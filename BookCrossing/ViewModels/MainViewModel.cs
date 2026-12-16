@@ -129,7 +129,7 @@ public sealed class MainViewModel : ViewModelBase
         LoadData();
     }
 
-    private void LoadData()
+    private void LoadDataInternal()
     {
         var c = AppDbContext.Instance;
 
@@ -235,6 +235,27 @@ public sealed class MainViewModel : ViewModelBase
         }
     }
 
+    private void LoadData()
+    {
+        try
+        {
+            LoadDataInternal();
+        }
+        catch (DbUpdateException)
+        {
+            dialogs.ShowMessage(
+                "Не удалось выполнить операцию с базой данных.",
+                "Ошибка базы данных");
+        }
+        catch (Exception ex)
+        {
+            dialogs.ShowMessage(
+                "Не удалось загрузить данные: " + ex.Message,
+                "Ошибка");
+        }
+    }
+
+
     private void FilterBooks()
     {
         IEnumerable<Book> q = allAvailable;
@@ -271,158 +292,343 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(AvailableBooks));
     }
 
-    private void DeleteBook(object? p)
+    
+private void DeleteBook(object? p)
+{
+    if (p is not Book b)
+        return;
+
+    try
     {
-        if (p is not Book b)
-            return;
-
         var c = AppDbContext.Instance;
+        var book = c.Books.Find(b.Id);
 
-        c.Books.Remove(b);
+        if (book == null)
+        {
+            dialogs.ShowMessage("Книга не найдена!", "Ошибка");
+            LoadData();
+            return;
+        }
+
+        c.Books.Remove(book);
         c.SaveChanges();
 
+        dialogs.ShowMessage("Книга удалена.");
         LoadData();
     }
+    catch (DbUpdateException)
+    {
+        dialogs.ShowMessage(
+            "Невозможно удалить книгу: она связана с запросами или историей обменов.",
+            "Ошибка");
+    }
+    catch (Exception ex)
+    {
+        dialogs.ShowMessage(
+            "Ошибка при удалении книги: " + ex.Message,
+            "Ошибка");
+    }
+}
+
+
 
     private void SaveProfile()
     {
-        var c = AppDbContext.Instance;
+        string enteredName = CurrentUser.FullName?.Trim() ?? "";
+        string enteredEmail = CurrentUser.Email?.Trim() ?? "";
 
-        var u = c.Users.Find(CurrentUser.Id);
-
-        if (u != null)
+        if (string.IsNullOrWhiteSpace(enteredName) ||
+            string.IsNullOrWhiteSpace(enteredEmail))
         {
-            u.FullName = CurrentUser.FullName;
-            u.Email = CurrentUser.Email;
+            dialogs.ShowMessage("Заполните ФИО и email!", "Ошибка");
+            return;
+        }
+
+        if (enteredName.Length > 100 ||
+            !System.Text.RegularExpressions.Regex.IsMatch(
+                enteredName, @"^[\p{L}\s-]+$"))
+        {
+            dialogs.ShowMessage("Проверьте правильность ФИО!", "Ошибка");
+            return;
+        }
+
+        try
+        {
+            var mail = new System.Net.Mail.MailAddress(enteredEmail);
+
+            if (mail.Address != enteredEmail || enteredEmail.Length > 254)
+            {
+                dialogs.ShowMessage("Введите корректный email!", "Ошибка");
+                return;
+            }
+
+            var c = AppDbContext.Instance;
+            var u = c.Users.Find(CurrentUser.Id);
+
+            if (u == null)
+            {
+                dialogs.ShowMessage("Пользователь не найден!", "Ошибка");
+                return;
+            }
+
+            if (c.Users.Any(x =>
+                x.Id != CurrentUser.Id && x.Email == enteredEmail))
+            {
+                dialogs.ShowMessage("Этот email уже используется!", "Ошибка");
+                return;
+            }
+
+            u.FullName = enteredName;
+            u.Email = enteredEmail;
 
             c.SaveChanges();
 
+            CurrentUser.FullName = enteredName;
+            CurrentUser.Email = enteredEmail;
+
+            OnPropertyChanged(nameof(CurrentUser));
+
             dialogs.ShowMessage("Профиль сохранен!");
         }
+        catch (FormatException)
+        {
+            dialogs.ShowMessage("Введите корректный email!", "Ошибка");
+        }
+        catch (Exception ex)
+        {
+            dialogs.ShowMessage("Ошибка при сохранении профиля: " + ex.Message, "Ошибка");
+        }
     }
+
 
     private void RequestExchange(object? p)
     {
         if (p is not Book b)
             return;
 
-        var c = AppDbContext.Instance;
-
-        var req = new Exchange_Request
+        try
         {
-            IdBook = b.Id,
-            IdInitiator = CurrentUser.Id,
-            IdRecipient = b.IdUser,
-            Message = "Хочу обменять эту книгу!",
-            Status = "Pending",
-            CreationDate = DateTime.Now
-        };
+            var c = AppDbContext.Instance;
 
-        c.Exchange_Requests.Add(req);
+            var book = c.Books.Find(b.Id);
 
-        c.Notifications.Add(new Notification
+            if (book == null)
+            {
+                dialogs.ShowMessage("Книга не найдена!", "Ошибка");
+                LoadData();
+                return;
+            }
+
+            if (book.IdUser == CurrentUser.Id)
+            {
+                dialogs.ShowMessage("Нельзя отправить запрос на собственную книгу!", "Ошибка");
+                return;
+            }
+
+            if (book.ModerationStatus != "Одобрена")
+            {
+                dialogs.ShowMessage("Эта книга ещё не опубликована!", "Ошибка");
+                return;
+            }
+
+            if (c.Exchange_Requests.Any(x =>
+                x.IdBook == book.Id &&
+                x.IdInitiator == CurrentUser.Id &&
+                x.Status == "Pending"))
+            {
+                dialogs.ShowMessage("Вы уже отправили запрос на эту книгу!", "Ошибка");
+                return;
+            }
+
+            var req = new Exchange_Request
+            {
+                IdBook = book.Id,
+                IdInitiator = CurrentUser.Id,
+                IdRecipient = book.IdUser,
+                Message = "Хочу обменять эту книгу!",
+                Status = "Pending",
+                CreationDate = DateTime.Now
+            };
+
+            c.Exchange_Requests.Add(req);
+
+            c.Notifications.Add(new Notification
+            {
+                IdUser = book.IdUser,
+                Request = req,
+                Text = $"Новый запрос на книгу '{book.Name}' от {CurrentUser.FullName}",
+                Type = "Запрос",
+                IsRead = false,
+                CreationDate = DateTime.Now
+            });
+
+            c.SaveChanges();
+
+            dialogs.ShowMessage("Запрос отправлен!");
+            LoadData();
+        }
+        catch (Exception ex)
         {
-            IdUser = b.IdUser,
-            Request = req,
-            Text = $"Новый запрос на книгу '{b.Name}' от {CurrentUser.FullName}",
-            Type = "Запрос",
-            IsRead = false,
-            CreationDate = DateTime.Now
-        });
-
-        c.SaveChanges();
-
-        dialogs.ShowMessage("Запрос отправлен!");
-
-        LoadData();
+            dialogs.ShowMessage("Ошибка при отправке запроса: " + ex.Message, "Ошибка");
+        }
     }
+
 
     private void AcceptRequest(object? p)
     {
         if (p is not Exchange_Request req)
             return;
 
-        var c = AppDbContext.Instance;
-
-        req.Status = "Approved";
-        req.CompletionDate = DateTime.Now;
-
-        var h = new HistoryRecord
+        try
         {
-            IdRequest = req.ID,
-            IdBook = req.IdBook,
-            IdSender = req.IdRecipient,
-            IdReceiver = req.IdInitiator,
-            CompletionDate = DateTime.Now
-        };
+            var c = AppDbContext.Instance;
 
-        c.HistoryRecords.Add(h);
+            var request = c.Exchange_Requests
+                .Include(x => x.Book)
+                .FirstOrDefault(x => x.ID == req.ID);
 
-        var b = c.Books.Find(req.IdBook);
+            if (request == null || request.Status != "Pending")
+            {
+                dialogs.ShowMessage("Запрос уже обработан или не найден!", "Ошибка");
+                LoadData();
+                return;
+            }
 
-        if (b != null)
-            b.IdUser = req.IdInitiator;
+            var book = c.Books.Find(request.IdBook);
 
-        c.Notifications.Add(new Notification
+            if (book == null || book.IdUser != CurrentUser.Id)
+            {
+                dialogs.ShowMessage("Книга недоступна для обмена!", "Ошибка");
+                LoadData();
+                return;
+            }
+
+            request.Status = "Approved";
+            request.CompletionDate = DateTime.Now;
+
+            var h = new HistoryRecord
+            {
+                IdRequest = request.ID,
+                IdBook = request.IdBook,
+                IdSender = request.IdRecipient,
+                IdReceiver = request.IdInitiator,
+                CompletionDate = DateTime.Now
+            };
+
+            c.HistoryRecords.Add(h);
+
+            book.IdUser = request.IdInitiator;
+
+            c.Notifications.Add(new Notification
+            {
+                IdUser = request.IdInitiator,
+                Request = request,
+                Text = $"Ваш запрос на книгу '{book.Name}' одобрен!",
+                Type = "Одобрено",
+                IsRead = false,
+                CreationDate = DateTime.Now
+            });
+
+            c.SaveChanges();
+
+            dialogs.ShowMessage("Обмен подтвержден! Книга передана.");
+            LoadData();
+        }
+        catch (DbUpdateException)
         {
-            IdUser = req.IdInitiator,
-            Request = req,
-            Text = $"Ваш запрос на книгу '{b?.Name}' одобрен!",
-            Type = "Одобрено",
-            IsRead = false,
-            CreationDate = DateTime.Now
-        });
-
-        c.SaveChanges();
-
-        dialogs.ShowMessage("Обмен подтвержден! Книга передана.");
-
-        LoadData();
+            dialogs.ShowMessage("Не удалось сохранить обмен в базе данных.", "Ошибка");
+        }
+        catch (Exception ex)
+        {
+            dialogs.ShowMessage("Ошибка при подтверждении обмена: " + ex.Message, "Ошибка");
+        }
     }
+
 
     private void RejectRequest(object? p)
     {
         if (p is not Exchange_Request req)
             return;
 
-        var c = AppDbContext.Instance;
-
-        req.Status = "Rejected";
-        req.CompletionDate = null;
-
-        c.Notifications.Add(new Notification
+        try
         {
-            IdUser = req.IdInitiator,
-            Request = req,
-            Text = "Ваш запрос на книгу был отклонен.",
-            Type = "Отклонено",
-            IsRead = false,
-            CreationDate = DateTime.Now
-        });
+            var c = AppDbContext.Instance;
 
-        c.SaveChanges();
+            var request = c.Exchange_Requests
+                .FirstOrDefault(x => x.ID == req.ID);
 
-        dialogs.ShowMessage("Запрос отклонен.");
+            if (request == null || request.Status != "Pending")
+            {
+                dialogs.ShowMessage("Запрос уже обработан или не найден!", "Ошибка");
+                LoadData();
+                return;
+            }
 
-        LoadData();
+            if (request.IdRecipient != CurrentUser.Id)
+            {
+                dialogs.ShowMessage("У вас нет прав на обработку этого запроса!", "Ошибка");
+                return;
+            }
+
+            request.Status = "Rejected";
+            request.CompletionDate = null;
+
+            c.Notifications.Add(new Notification
+            {
+                IdUser = request.IdInitiator,
+                Request = request,
+                Text = "Ваш запрос на книгу был отклонен.",
+                Type = "Отклонено",
+                IsRead = false,
+                CreationDate = DateTime.Now
+            });
+
+            c.SaveChanges();
+
+            dialogs.ShowMessage("Запрос отклонен.");
+            LoadData();
+        }
+        catch (DbUpdateException)
+        {
+            dialogs.ShowMessage("Не удалось сохранить отказ в базе данных.", "Ошибка");
+        }
+        catch (Exception ex)
+        {
+            dialogs.ShowMessage("Ошибка при отклонении запроса: " + ex.Message, "Ошибка");
+        }
     }
+
 
     private void MarkRead(object? p)
     {
         if (p is not Notification n)
             return;
 
-        var c = AppDbContext.Instance;
-
-        var x = c.Notifications.Find(n.Id);
-
-        if (x != null)
+        try
         {
-            x.IsRead = true;
+            var c = AppDbContext.Instance;
+            var notification = c.Notifications.Find(n.Id);
 
+            if (notification == null)
+            {
+                dialogs.ShowMessage("Уведомление не найдено.", "Ошибка");
+                LoadData();
+                return;
+            }
+
+            if (notification.IdUser != CurrentUser.Id)
+                return;
+
+            notification.IsRead = true;
             c.SaveChanges();
 
             LoadData();
+        }
+        catch (Exception ex)
+        {
+            dialogs.ShowMessage(
+                "Ошибка при прочтении уведомления: " + ex.Message,
+                "Ошибка");
         }
     }
 
@@ -525,57 +731,68 @@ public sealed class MainViewModel : ViewModelBase
 
     private void ApproveBook(object? parameter)
     {
-        if (parameter is not Book book)
+        if (parameter is not Book book || !IsAdmin)
             return;
 
-        if (!IsAdmin)
-            return;
-
-        var c = AppDbContext.Instance;
-        var dbBook = c.Books.Find(book.Id);
-
-        if (dbBook == null ||
-            dbBook.ModerationStatus != "На проверке")
+        try
         {
-            dialogs.ShowMessage("Книга уже обработана или не найдена.");
+            var c = AppDbContext.Instance;
+            var dbBook = c.Books.Find(book.Id);
+
+            if (dbBook == null || dbBook.ModerationStatus != "На проверке")
+            {
+                dialogs.ShowMessage("Книга уже обработана или не найдена.");
+                LoadData();
+                return;
+            }
+
+            dbBook.ModerationStatus = "Одобрена";
+            c.SaveChanges();
+
+            dialogs.ShowMessage("Книга одобрена и опубликована.");
             LoadData();
-            return;
         }
-
-        dbBook.ModerationStatus = "Одобрена";
-
-        c.SaveChanges();
-
-        dialogs.ShowMessage("Книга одобрена и опубликована.");
-
-        LoadData();
+        catch (DbUpdateException)
+        {
+            dialogs.ShowMessage("Не удалось сохранить решение модерации.", "Ошибка");
+        }
+        catch (Exception ex)
+        {
+            dialogs.ShowMessage("Ошибка модерации: " + ex.Message, "Ошибка");
+        }
     }
 
     private void RejectBook(object? parameter)
     {
-        if (parameter is not Book book)
+        if (parameter is not Book book || !IsAdmin)
             return;
 
-        if (!IsAdmin)
-            return;
-
-        var c = AppDbContext.Instance;
-        var dbBook = c.Books.Find(book.Id);
-
-        if (dbBook == null ||
-            dbBook.ModerationStatus != "На проверке")
+        try
         {
-            dialogs.ShowMessage("Книга уже обработана или не найдена.");
+            var c = AppDbContext.Instance;
+            var dbBook = c.Books.Find(book.Id);
+
+            if (dbBook == null || dbBook.ModerationStatus != "На проверке")
+            {
+                dialogs.ShowMessage("Книга уже обработана или не найдена.");
+                LoadData();
+                return;
+            }
+
+            dbBook.ModerationStatus = "Отклонена";
+            c.SaveChanges();
+
+            dialogs.ShowMessage("Книга отклонена.");
             LoadData();
-            return;
         }
-
-        dbBook.ModerationStatus = "Отклонена";
-
-        c.SaveChanges();
-
-        dialogs.ShowMessage("Книга отклонена.");
-
-        LoadData();
+        catch (DbUpdateException)
+        {
+            dialogs.ShowMessage("Не удалось сохранить решение модерации.", "Ошибка");
+        }
+        catch (Exception ex)
+        {
+            dialogs.ShowMessage("Ошибка модерации: " + ex.Message, "Ошибка");
+        }
     }
+
 }

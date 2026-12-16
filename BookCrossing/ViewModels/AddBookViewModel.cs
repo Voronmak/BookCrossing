@@ -65,46 +65,98 @@ public sealed class AddBookViewModel : ViewModelBase
         SaveCommand = new(_ => Save()); 
         CancelCommand = new(_ => d.CloseCurrent()); 
     }
-    private void Save() 
-    { 
-        if (string.IsNullOrWhiteSpace(Name) || string.IsNullOrWhiteSpace(Author)) 
-        { 
-            dialogs.ShowMessage("Заполните хотя бы название и автора!", "Ошибка");
-            return; 
-        } 
-        if (!int.TryParse(Year, out var y) || y < 1000 || y > DateTime.Now.Year) 
-        { 
-            dialogs.ShowMessage("Введите корректный год издания!", "Ошибка"); 
-            return; 
-        } 
-        if (string.IsNullOrWhiteSpace(Location)) 
-        { 
-            dialogs.ShowMessage("Укажите местоположение книги!", "Ошибка");
-            return; 
-        } 
-        try 
+
+    private void Save()
+    {
+        string enteredName = Name?.Trim() ?? "";
+        string enteredAuthor = Author?.Trim() ?? "";
+        string enteredGenre = Genre?.Trim() ?? "";
+        string enteredLocation = Location?.Trim() ?? "";
+        string enteredDescription = Description?.Trim() ?? "";
+
+        if (string.IsNullOrWhiteSpace(enteredName) ||
+            string.IsNullOrWhiteSpace(enteredAuthor))
         {
-            AppDbContext.Instance.Books.Add(new Book
+            dialogs.ShowMessage("Введите название и автора книги!", "Ошибка");
+            return;
+        }
+
+        if (enteredName.Length > 150 || enteredAuthor.Length > 100)
+        {
+            dialogs.ShowMessage(
+                "Название книги — не более 150 символов, автор — не более 100.",
+                "Ошибка");
+            return;
+        }
+
+        if (enteredGenre.Length > 50)
+        {
+            dialogs.ShowMessage("Жанр не должен превышать 50 символов!", "Ошибка");
+            return;
+        }
+
+        if (!int.TryParse(Year, out var y) ||
+            y < 1000 || y > DateTime.Now.Year)
+        {
+            dialogs.ShowMessage("Введите корректный год издания!", "Ошибка");
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(enteredLocation))
+        {
+            dialogs.ShowMessage("Укажите местоположение книги!", "Ошибка");
+            return;
+        }
+
+        if (enteredLocation.Length > 200)
+        {
+            dialogs.ShowMessage("Местоположение не должно превышать 200 символов!", "Ошибка");
+            return;
+        }
+
+        if (enteredDescription.Length > 1000)
+        {
+            dialogs.ShowMessage("Описание не должно превышать 1000 символов!", "Ошибка");
+            return;
+        }
+
+        if (!Statuses.Contains(Status))
+        {
+            dialogs.ShowMessage("Выберите корректное состояние книги!", "Ошибка");
+            return;
+        }
+
+        try
+        {
+            var db = AppDbContext.Instance;
+
+            db.Books.Add(new Book
             {
-                Name = Name.Trim(),
-                Author = Author.Trim(),
-                Genre = Genre.Trim(),
+                Name = enteredName,
+                Author = enteredAuthor,
+                Genre = enteredGenre,
                 PublicationYear = new DateTime(y, 1, 1),
-                Location = Location.Trim(),
-                ShortDescription = Description.Trim(),
+                Location = enteredLocation,
+                ShortDescription = enteredDescription,
                 DateAdded = DateTime.Now,
                 IdUser = user.Id,
                 Status = Status,
                 ModerationStatus = "На проверке",
                 Cover = Cover
             });
-            AppDbContext.Instance.SaveChanges(); 
-            dialogs.ShowMessage("Книга успешно добавлена!", "Успех"); 
-            System.Windows.Application.Current.Windows.OfType<System.Windows.Window>().FirstOrDefault(w => w.IsActive)!.DialogResult = true; 
+
+            db.SaveChanges();
+
+            dialogs.ShowMessage("Книга успешно добавлена!", "Успех");
+
+            System.Windows.Application.Current.Windows
+                .OfType<System.Windows.Window>()
+                .FirstOrDefault(w => w.IsActive)!.DialogResult = true;
         }
-        catch (Exception ex) 
-        { 
-            dialogs.ShowMessage("Ошибка при сохранении: " + ex.Message, "Ошибка"); 
-        } 
+        catch (Exception ex)
+        {
+            dialogs.ShowMessage("Ошибка при сохранении: " + ex.Message, "Ошибка");
+        }
     }
+
 }

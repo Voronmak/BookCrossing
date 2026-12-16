@@ -3,6 +3,8 @@ using BookCrossing.Hash;
 using BookCrossing.Infrastructure;
 using BookCrossing.Models;
 using BookCrossing.Services;
+using System.Net.Mail;
+using System.Text.RegularExpressions;
 
 namespace BookCrossing.ViewModels;
 
@@ -57,6 +59,7 @@ public sealed class RegistrationViewModel : ViewModelBase
         LoginCommand = new RelayCommand(_ => this.dialogs.ShowLogin());
     }
 
+
     private void Register(object? parameter)
     {
         string enteredLogin = Login?.Trim() ?? string.Empty;
@@ -66,12 +69,25 @@ public sealed class RegistrationViewModel : ViewModelBase
         string enteredEmail = Email?.Trim() ?? string.Empty;
 
         if (string.IsNullOrWhiteSpace(enteredLogin) ||
-            string.IsNullOrEmpty(enteredPassword) ||
-            string.IsNullOrEmpty(enteredConfirmation) ||
+            string.IsNullOrWhiteSpace(enteredPassword) ||
+            string.IsNullOrWhiteSpace(enteredConfirmation) ||
             string.IsNullOrWhiteSpace(enteredFullName) ||
             string.IsNullOrWhiteSpace(enteredEmail))
         {
             Error = "Заполните все поля!";
+            return;
+        }
+
+        if (enteredLogin.Length < 3 || enteredLogin.Length > 30 ||
+            !Regex.IsMatch(enteredLogin, @"^[a-zA-Z0-9_]+$"))
+        {
+            Error = "Логин должен содержать от 3 до 30 символов: латинские буквы, цифры или _.";
+            return;
+        }
+
+        if (enteredPassword.Length < 6 || enteredPassword.Length > 100)
+        {
+            Error = "Пароль должен содержать от 6 до 100 символов!";
             return;
         }
 
@@ -81,12 +97,42 @@ public sealed class RegistrationViewModel : ViewModelBase
             return;
         }
 
+        if (enteredFullName.Length > 100 ||
+            !Regex.IsMatch(enteredFullName, @"^[\p{L}\s-]+$"))
+        {
+            Error = "ФИО должно содержать только буквы, пробелы и дефис!";
+            return;
+        }
+
+        try
+        {
+            var mail = new MailAddress(enteredEmail);
+
+            if (mail.Address != enteredEmail || enteredEmail.Length > 254)
+            {
+                Error = "Введите корректный адрес электронной почты!";
+                return;
+            }
+        }
+        catch (FormatException)
+        {
+            Error = "Введите корректный адрес электронной почты!";
+            return;
+        }
+
         try
         {
             var db = AppDbContext.Instance;
+
             if (db.Users.Any(u => u.Login == enteredLogin))
             {
                 Error = "Пользователь с таким логином уже существует!";
+                return;
+            }
+
+            if (db.Users.Any(u => u.Email == enteredEmail))
+            {
+                Error = "Пользователь с таким email уже существует!";
                 return;
             }
 
@@ -101,6 +147,7 @@ public sealed class RegistrationViewModel : ViewModelBase
             });
 
             db.SaveChanges();
+
             Error = string.Empty;
             dialogs.ShowMessage("Регистрация прошла успешно!", "Успех");
             dialogs.ShowLogin();

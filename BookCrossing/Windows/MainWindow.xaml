@@ -472,7 +472,6 @@
                             FontWeight="Bold"
                             Foreground="{StaticResource DarkText}"
                             Margin="0,0,0,15"/>
-
                         <ItemsControl
                             ItemsSource="{Binding IncomingRequests}">
                             <ItemsControl.ItemTemplate>
