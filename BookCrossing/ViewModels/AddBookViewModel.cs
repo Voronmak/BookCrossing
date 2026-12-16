@@ -1,13 +1,13 @@
 ﻿using BookCrossing.Infrastructure;
 using BookCrossing.Services;
-using BookCrossing.Data;
 using BookCrossing.Models;
 namespace BookCrossing.ViewModels;
 
 public sealed class AddBookViewModel : ViewModelBase
 {
     private readonly User user; 
-    private readonly IDialogService dialogs; 
+    private readonly IDialogService dialogs;
+    private readonly IBookService bookService;
     private string name = "", author = "", genre = "", year = "", location = "", description = "", cover = "", status = "Новая";
     public string Name 
     { 
@@ -53,9 +53,10 @@ public sealed class AddBookViewModel : ViewModelBase
     public RelayCommand SelectImageCommand { get; }
     public RelayCommand SaveCommand { get; }
     public RelayCommand CancelCommand { get; }
-    public AddBookViewModel(User user, IDialogService d) 
+    public AddBookViewModel(User user, IDialogService d, IBookService bookService) 
     { 
-        this.user = user; 
+        this.user = user;
+        this.bookService = bookService;
         dialogs = d; 
         SelectImageCommand = new(_ => { 
             var p = d.SelectImage();
@@ -128,9 +129,7 @@ public sealed class AddBookViewModel : ViewModelBase
 
         try
         {
-            var db = AppDbContext.Instance;
-
-            db.Books.Add(new Book
+            var book = new Book
             {
                 Name = enteredName,
                 Author = enteredAuthor,
@@ -143,9 +142,9 @@ public sealed class AddBookViewModel : ViewModelBase
                 Status = Status,
                 ModerationStatus = "На проверке",
                 Cover = Cover
-            });
+            };
 
-            db.SaveChanges();
+            bookService.AddBook(book);
 
             dialogs.ShowMessage("Книга успешно добавлена!", "Успех");
 
@@ -158,5 +157,4 @@ public sealed class AddBookViewModel : ViewModelBase
             dialogs.ShowMessage("Ошибка при сохранении: " + ex.Message, "Ошибка");
         }
     }
-
 }

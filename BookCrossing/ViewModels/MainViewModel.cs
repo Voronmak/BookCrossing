@@ -5,7 +5,6 @@ using System.Linq;
 using Microsoft.EntityFrameworkCore;
 using BookCrossing.Infrastructure;
 using BookCrossing.Services;
-using BookCrossing.Data;
 using BookCrossing.Models;
 
 namespace BookCrossing.ViewModels;
@@ -22,6 +21,18 @@ public sealed class MainViewModel : ViewModelBase
     public int BooksGiven { get; private set; }
 
     private readonly IDialogService dialogs;
+
+    private readonly IBookService bookService;
+
+    private readonly IUserService userService;
+
+    private readonly IExchangeService exchangeService;
+
+    private readonly IHistoryService historyService;
+
+    private readonly INotificationService notificationService;
+
+    private readonly IReviewService reviewService;
 
     private ObservableCollection<Book> allAvailable = new();
 
@@ -100,10 +111,16 @@ public sealed class MainViewModel : ViewModelBase
     public RelayCommand ApproveBookCommand { get; }
     public RelayCommand RejectBookCommand { get; }
 
-    public MainViewModel(User user, IDialogService d)
+    public MainViewModel(User user, IDialogService d, IBookService bookService, IUserService userService, IExchangeService exchangeService, IHistoryService historyService, INotificationService notificationService, IReviewService reviewService)
     {
-        currentUser = user;
+        CurrentUser = user;
         dialogs = d;
+        this.bookService = bookService;
+        this.userService = userService;
+        this.exchangeService = exchangeService;
+        this.historyService = historyService;
+        this.notificationService = notificationService;
+        this.reviewService = reviewService;
 
         AddBookCommand = new(_ =>
         {
@@ -131,25 +148,16 @@ public sealed class MainViewModel : ViewModelBase
 
     private void LoadDataInternal()
     {
-        var c = AppDbContext.Instance;
-
-        CurrentUser = c.Users.Find(CurrentUser.Id) ?? CurrentUser;
+        CurrentUser = userService.GetById(CurrentUser.Id) ?? CurrentUser;
 
         LoadStatistics();
 
         MyBooks = new ObservableCollection<Book>(
-            c.Books
-                .Where(b => b.IdUser == CurrentUser.Id)
-                .ToList()
+            bookService.GetMyBooks(CurrentUser.Id)
         );
 
         allAvailable = new ObservableCollection<Book>(
-            c.Books
-                .Include(b => b.User)
-                .Where(b =>
-            b.IdUser != CurrentUser.Id &&
-            b.ModerationStatus == "Одобрена")
-                .ToList()
+            bookService.GetAvailableBooks(CurrentUser.Id)
         );
 
         Genres = new ObservableCollection<string>(
@@ -167,13 +175,12 @@ public sealed class MainViewModel : ViewModelBase
         if (IsAdmin)
         {
             BooksForModeration = new ObservableCollection<Book>(
-                c.Books
-                    .Include(b => b.User)
-                    .Where(b => b.ModerationStatus == "На проверке")
-                    .ToList()
+                bookService.GetBooksForModeration()
             );
         }
+
         else
+
         {
             BooksForModeration.Clear();
         }
@@ -183,54 +190,46 @@ public sealed class MainViewModel : ViewModelBase
         FilterBooks();
 
         IncomingRequests = new ObservableCollection<Exchange_Request>(
-            c.Exchange_Requests
-                .Include(x => x.Book)
-                .Include(x => x.Initiator)
-                .Where(x =>
-                    x.IdRecipient == CurrentUser.Id &&
-                    x.Status == "Pending")
-                .ToList()
-        );
+            exchangeService.GetIncomingRequests(CurrentUser.Id));
+
+        OnPropertyChanged(nameof(IncomingRequests));
 
         OnPropertyChanged(nameof(IncomingRequests));
 
         Reviews = new ObservableCollection<Review>(
-            c.Reviews
-                .Include(r => r.Author)
-                .Where(r => r.IdRecipient == CurrentUser.Id)
-                .OrderByDescending(r => r.CreationDate)
-                .ToList()
-        );
+            reviewService.GetReviews(CurrentUser.Id));
+
+        OnPropertyChanged(nameof(Reviews));
 
         OnPropertyChanged(nameof(Reviews));
 
         History = new ObservableCollection<HistoryRecord>(
-            c.HistoryRecords
-                .Include(x => x.Book)
-                .Include(x => x.Sender)
-                .Include(x => x.Receiver)
-                .Where(x =>
-                    x.IdSender == CurrentUser.Id ||
-                    x.IdReceiver == CurrentUser.Id)
-                .ToList()
+            historyService.GetHistory(CurrentUser.Id)
         );
 
         OnPropertyChanged(nameof(History));
 
+        OnPropertyChanged(nameof(History));
+
         Notifications = new ObservableCollection<Notification>(
-            c.Notifications
-                .Where(x => x.IdUser == CurrentUser.Id)
-                .ToList()
+            notificationService.GetNotifications(CurrentUser.Id)
         );
 
         OnPropertyChanged(nameof(Notifications));
 
-        if (CurrentUser.IdRole == 2)
+        OnPropertyChanged(nameof(Notifications));
+
+        if (IsAdmin)
         {
             AllUsers = new ObservableCollection<User>(
-                c.Users.ToList()
+                userService.GetAllUsers()
             );
 
+            OnPropertyChanged(nameof(AllUsers));
+        }
+        else
+        {
+            AllUsers.Clear();
             OnPropertyChanged(nameof(AllUsers));
         }
     }
@@ -292,45 +291,34 @@ public sealed class MainViewModel : ViewModelBase
         OnPropertyChanged(nameof(AvailableBooks));
     }
 
-    
-private void DeleteBook(object? p)
-{
-    if (p is not Book b)
-        return;
-
-    try
+    private void DeleteBook(object? p)
     {
-        var c = AppDbContext.Instance;
-        var book = c.Books.Find(b.Id);
-
-        if (book == null)
-        {
-            dialogs.ShowMessage("Книга не найдена!", "Ошибка");
-            LoadData();
+        if (p is not Book b)
             return;
+
+        try
+        {
+            if (!bookService.DeleteBook(b.Id))
+            {
+                dialogs.ShowMessage("Книга не найдена.", "Ошибка");
+                LoadData();
+                return;
+            }
+
+            dialogs.ShowMessage("Книга удалена.");
+            LoadData();
         }
-
-        c.Books.Remove(book);
-        c.SaveChanges();
-
-        dialogs.ShowMessage("Книга удалена.");
-        LoadData();
+        catch (DbUpdateException)
+        {
+            dialogs.ShowMessage(
+                "Невозможно удалить книгу: она связана с запросами или историей обменов.",
+                "Ошибка");
+        }
+        catch (Exception ex)
+        {
+            dialogs.ShowMessage("Ошибка удаления: " + ex.Message, "Ошибка");
+        }
     }
-    catch (DbUpdateException)
-    {
-        dialogs.ShowMessage(
-            "Невозможно удалить книгу: она связана с запросами или историей обменов.",
-            "Ошибка");
-    }
-    catch (Exception ex)
-    {
-        dialogs.ShowMessage(
-            "Ошибка при удалении книги: " + ex.Message,
-            "Ошибка");
-    }
-}
-
-
 
     private void SaveProfile()
     {
@@ -362,26 +350,20 @@ private void DeleteBook(object? p)
                 return;
             }
 
-            var c = AppDbContext.Instance;
-            var u = c.Users.Find(CurrentUser.Id);
-
-            if (u == null)
-            {
-                dialogs.ShowMessage("Пользователь не найден!", "Ошибка");
-                return;
-            }
-
-            if (c.Users.Any(x =>
-                x.Id != CurrentUser.Id && x.Email == enteredEmail))
+            if (userService.EmailExists(enteredEmail, CurrentUser.Id))
             {
                 dialogs.ShowMessage("Этот email уже используется!", "Ошибка");
                 return;
             }
 
-            u.FullName = enteredName;
-            u.Email = enteredEmail;
+            CurrentUser.FullName = enteredName;
+            CurrentUser.Email = enteredEmail;
 
-            c.SaveChanges();
+            if (!userService.UpdateProfile(CurrentUser))
+            {
+                dialogs.ShowMessage("Пользователь не найден!", "Ошибка");
+                return;
+            }
 
             CurrentUser.FullName = enteredName;
             CurrentUser.Email = enteredEmail;
@@ -400,227 +382,117 @@ private void DeleteBook(object? p)
         }
     }
 
-
     private void RequestExchange(object? p)
     {
-        if (p is not Book b)
+        if (p is not Book book)
             return;
 
         try
         {
-            var c = AppDbContext.Instance;
+            bool result = exchangeService.CreateRequest(
+                book.Id,
+                CurrentUser.Id,
+                CurrentUser.FullName);
 
-            var book = c.Books.Find(b.Id);
-
-            if (book == null)
+            if (!result)
             {
-                dialogs.ShowMessage("Книга не найдена!", "Ошибка");
+                dialogs.ShowMessage(
+                    "Не удалось отправить запрос. Проверьте доступность книги.",
+                    "Ошибка");
                 LoadData();
                 return;
             }
-
-            if (book.IdUser == CurrentUser.Id)
-            {
-                dialogs.ShowMessage("Нельзя отправить запрос на собственную книгу!", "Ошибка");
-                return;
-            }
-
-            if (book.ModerationStatus != "Одобрена")
-            {
-                dialogs.ShowMessage("Эта книга ещё не опубликована!", "Ошибка");
-                return;
-            }
-
-            if (c.Exchange_Requests.Any(x =>
-                x.IdBook == book.Id &&
-                x.IdInitiator == CurrentUser.Id &&
-                x.Status == "Pending"))
-            {
-                dialogs.ShowMessage("Вы уже отправили запрос на эту книгу!", "Ошибка");
-                return;
-            }
-
-            var req = new Exchange_Request
-            {
-                IdBook = book.Id,
-                IdInitiator = CurrentUser.Id,
-                IdRecipient = book.IdUser,
-                Message = "Хочу обменять эту книгу!",
-                Status = "Pending",
-                CreationDate = DateTime.Now
-            };
-
-            c.Exchange_Requests.Add(req);
-
-            c.Notifications.Add(new Notification
-            {
-                IdUser = book.IdUser,
-                Request = req,
-                Text = $"Новый запрос на книгу '{book.Name}' от {CurrentUser.FullName}",
-                Type = "Запрос",
-                IsRead = false,
-                CreationDate = DateTime.Now
-            });
-
-            c.SaveChanges();
 
             dialogs.ShowMessage("Запрос отправлен!");
             LoadData();
         }
         catch (Exception ex)
         {
-            dialogs.ShowMessage("Ошибка при отправке запроса: " + ex.Message, "Ошибка");
+            dialogs.ShowMessage(
+                "Ошибка при отправке запроса: " + ex.Message,
+                "Ошибка");
         }
     }
 
-
     private void AcceptRequest(object? p)
     {
-        if (p is not Exchange_Request req)
+        if (p is not Exchange_Request request)
             return;
 
         try
         {
-            var c = AppDbContext.Instance;
-
-            var request = c.Exchange_Requests
-                .Include(x => x.Book)
-                .FirstOrDefault(x => x.ID == req.ID);
-
-            if (request == null || request.Status != "Pending")
+            if (!exchangeService.AcceptRequest(request.ID, CurrentUser.Id))
             {
-                dialogs.ShowMessage("Запрос уже обработан или не найден!", "Ошибка");
+                dialogs.ShowMessage(
+                    "Запрос уже обработан, не найден или недоступен.",
+                    "Ошибка");
                 LoadData();
                 return;
             }
-
-            var book = c.Books.Find(request.IdBook);
-
-            if (book == null || book.IdUser != CurrentUser.Id)
-            {
-                dialogs.ShowMessage("Книга недоступна для обмена!", "Ошибка");
-                LoadData();
-                return;
-            }
-
-            request.Status = "Approved";
-            request.CompletionDate = DateTime.Now;
-
-            var h = new HistoryRecord
-            {
-                IdRequest = request.ID,
-                IdBook = request.IdBook,
-                IdSender = request.IdRecipient,
-                IdReceiver = request.IdInitiator,
-                CompletionDate = DateTime.Now
-            };
-
-            c.HistoryRecords.Add(h);
-
-            book.IdUser = request.IdInitiator;
-
-            c.Notifications.Add(new Notification
-            {
-                IdUser = request.IdInitiator,
-                Request = request,
-                Text = $"Ваш запрос на книгу '{book.Name}' одобрен!",
-                Type = "Одобрено",
-                IsRead = false,
-                CreationDate = DateTime.Now
-            });
-
-            c.SaveChanges();
 
             dialogs.ShowMessage("Обмен подтвержден! Книга передана.");
             LoadData();
         }
         catch (DbUpdateException)
         {
-            dialogs.ShowMessage("Не удалось сохранить обмен в базе данных.", "Ошибка");
+            dialogs.ShowMessage(
+                "Не удалось сохранить обмен в базе данных.",
+                "Ошибка");
         }
         catch (Exception ex)
         {
-            dialogs.ShowMessage("Ошибка при подтверждении обмена: " + ex.Message, "Ошибка");
+            dialogs.ShowMessage(
+                "Ошибка при подтверждении обмена: " + ex.Message,
+                "Ошибка");
         }
     }
 
-
     private void RejectRequest(object? p)
     {
-        if (p is not Exchange_Request req)
+        if (p is not Exchange_Request request)
             return;
 
         try
         {
-            var c = AppDbContext.Instance;
-
-            var request = c.Exchange_Requests
-                .FirstOrDefault(x => x.ID == req.ID);
-
-            if (request == null || request.Status != "Pending")
+            if (!exchangeService.RejectRequest(request.ID, CurrentUser.Id))
             {
-                dialogs.ShowMessage("Запрос уже обработан или не найден!", "Ошибка");
+                dialogs.ShowMessage(
+                    "Запрос уже обработан, не найден или у вас нет прав.",
+                    "Ошибка");
                 LoadData();
                 return;
             }
-
-            if (request.IdRecipient != CurrentUser.Id)
-            {
-                dialogs.ShowMessage("У вас нет прав на обработку этого запроса!", "Ошибка");
-                return;
-            }
-
-            request.Status = "Rejected";
-            request.CompletionDate = null;
-
-            c.Notifications.Add(new Notification
-            {
-                IdUser = request.IdInitiator,
-                Request = request,
-                Text = "Ваш запрос на книгу был отклонен.",
-                Type = "Отклонено",
-                IsRead = false,
-                CreationDate = DateTime.Now
-            });
-
-            c.SaveChanges();
 
             dialogs.ShowMessage("Запрос отклонен.");
             LoadData();
         }
         catch (DbUpdateException)
         {
-            dialogs.ShowMessage("Не удалось сохранить отказ в базе данных.", "Ошибка");
+            dialogs.ShowMessage(
+                "Не удалось сохранить отказ в базе данных.",
+                "Ошибка");
         }
         catch (Exception ex)
         {
-            dialogs.ShowMessage("Ошибка при отклонении запроса: " + ex.Message, "Ошибка");
+            dialogs.ShowMessage(
+                "Ошибка при отклонении запроса: " + ex.Message,
+                "Ошибка");
         }
     }
 
-
     private void MarkRead(object? p)
     {
-        if (p is not Notification n)
+        if (p is not Notification notification)
             return;
 
         try
         {
-            var c = AppDbContext.Instance;
-            var notification = c.Notifications.Find(n.Id);
-
-            if (notification == null)
+            if (!notificationService.MarkAsRead(notification.Id, CurrentUser.Id))
             {
                 dialogs.ShowMessage("Уведомление не найдено.", "Ошибка");
                 LoadData();
                 return;
             }
-
-            if (notification.IdUser != CurrentUser.Id)
-                return;
-
-            notification.IsRead = true;
-            c.SaveChanges();
 
             LoadData();
         }
@@ -649,11 +521,7 @@ private void DeleteBook(object? p)
             return;
         }
 
-        var c = AppDbContext.Instance;
-
-        if (c.Reviews.Any(x =>
-            x.IdHistoryRecord == h.Id &&
-            x.IdAuthor == CurrentUser.Id))
+        if (reviewService.HasReview(h.Id, CurrentUser.Id))
         {
             dialogs.ShowMessage(
                 "Вы уже оставили отзыв по этому обмену.",
@@ -684,19 +552,20 @@ private void DeleteBook(object? p)
 
         try
         {
-            var c = AppDbContext.Instance;
-
-            c.Books.RemoveRange(
-                c.Books.Where(b => b.IdUser == u.Id)
-            );
-
-            c.Users.Remove(u);
-
-            c.SaveChanges();
+            if (!userService.DeleteUser(u.Id))
+            {
+                dialogs.ShowMessage("Пользователь не найден.", "Ошибка");
+                return;
+            }
 
             dialogs.ShowMessage("Пользователь удален.");
-
             LoadData();
+        }
+        catch (DbUpdateException)
+        {
+            dialogs.ShowMessage(
+                "Нельзя удалить пользователя: с ним связаны записи в системе.",
+                "Ошибка");
         }
         catch (Exception ex)
         {
@@ -708,21 +577,11 @@ private void DeleteBook(object? p)
 
     private void LoadStatistics()
     {
-        var c = AppDbContext.Instance;
+        var statistics = historyService.GetStatistics(CurrentUser.Id);
 
-        var records = c.HistoryRecords
-            .Where(x =>
-                x.IdSender == CurrentUser.Id ||
-                x.IdReceiver == CurrentUser.Id)
-            .ToList();
-
-        TotalExchanges = records.Count;
-
-        BooksReceived = records.Count(x =>
-            x.IdReceiver == CurrentUser.Id);
-
-        BooksGiven = records.Count(x =>
-            x.IdSender == CurrentUser.Id);
+        TotalExchanges = statistics.Total;
+        BooksReceived = statistics.Received;
+        BooksGiven = statistics.Given;
 
         OnPropertyChanged(nameof(TotalExchanges));
         OnPropertyChanged(nameof(BooksReceived));
@@ -736,25 +595,15 @@ private void DeleteBook(object? p)
 
         try
         {
-            var c = AppDbContext.Instance;
-            var dbBook = c.Books.Find(book.Id);
-
-            if (dbBook == null || dbBook.ModerationStatus != "На проверке")
+            if (!bookService.SetModerationStatus(book.Id, "Одобрена"))
             {
                 dialogs.ShowMessage("Книга уже обработана или не найдена.");
                 LoadData();
                 return;
             }
 
-            dbBook.ModerationStatus = "Одобрена";
-            c.SaveChanges();
-
             dialogs.ShowMessage("Книга одобрена и опубликована.");
             LoadData();
-        }
-        catch (DbUpdateException)
-        {
-            dialogs.ShowMessage("Не удалось сохранить решение модерации.", "Ошибка");
         }
         catch (Exception ex)
         {
@@ -769,30 +618,19 @@ private void DeleteBook(object? p)
 
         try
         {
-            var c = AppDbContext.Instance;
-            var dbBook = c.Books.Find(book.Id);
-
-            if (dbBook == null || dbBook.ModerationStatus != "На проверке")
+            if (!bookService.SetModerationStatus(book.Id, "Отклонена"))
             {
                 dialogs.ShowMessage("Книга уже обработана или не найдена.");
                 LoadData();
                 return;
             }
 
-            dbBook.ModerationStatus = "Отклонена";
-            c.SaveChanges();
-
             dialogs.ShowMessage("Книга отклонена.");
             LoadData();
-        }
-        catch (DbUpdateException)
-        {
-            dialogs.ShowMessage("Не удалось сохранить решение модерации.", "Ошибка");
         }
         catch (Exception ex)
         {
             dialogs.ShowMessage("Ошибка модерации: " + ex.Message, "Ошибка");
         }
     }
-
 }

@@ -1,5 +1,4 @@
-﻿using BookCrossing.Data;
-using BookCrossing.Hash;
+﻿using BookCrossing.Hash;
 using BookCrossing.Infrastructure;
 using BookCrossing.Models;
 using BookCrossing.Services;
@@ -11,6 +10,7 @@ namespace BookCrossing.ViewModels;
 public sealed class RegistrationViewModel : ViewModelBase
 {
     private readonly IDialogService dialogs;
+    private readonly IRegistrationService registrationService;
     private string login = string.Empty;
     private string password = string.Empty;
     private string confirmPassword = string.Empty;
@@ -52,9 +52,10 @@ public sealed class RegistrationViewModel : ViewModelBase
     public RelayCommand RegisterCommand { get; }
     public RelayCommand LoginCommand { get; }
 
-    public RegistrationViewModel(IDialogService dialogs)
+    public RegistrationViewModel(IDialogService dialogs, IRegistrationService registrationService)
     {
         this.dialogs = dialogs;
+        this.registrationService = registrationService;
         RegisterCommand = new RelayCommand(Register);
         LoginCommand = new RelayCommand(_ => this.dialogs.ShowLogin());
     }
@@ -122,21 +123,19 @@ public sealed class RegistrationViewModel : ViewModelBase
 
         try
         {
-            var db = AppDbContext.Instance;
-
-            if (db.Users.Any(u => u.Login == enteredLogin))
+            if (registrationService.LoginExists(enteredLogin))
             {
                 Error = "Пользователь с таким логином уже существует!";
                 return;
             }
 
-            if (db.Users.Any(u => u.Email == enteredEmail))
+            if (registrationService.EmailExists(enteredEmail))
             {
                 Error = "Пользователь с таким email уже существует!";
                 return;
             }
 
-            db.Users.Add(new User
+            var user = new User
             {
                 Login = enteredLogin,
                 Password = PasswordHash.HashPassword(enteredPassword),
@@ -144,9 +143,9 @@ public sealed class RegistrationViewModel : ViewModelBase
                 Email = enteredEmail,
                 IdRole = 1,
                 RegistrationDate = DateTime.Now
-            });
+            };
 
-            db.SaveChanges();
+            registrationService.Register(user);
 
             Error = string.Empty;
             dialogs.ShowMessage("Регистрация прошла успешно!", "Успех");

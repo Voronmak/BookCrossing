@@ -17,15 +17,18 @@ public sealed class DialogService : IDialogService
         };
         return d.ShowDialog() == true ? d.FileName : null; 
     }
-    
-    public bool ShowAddBook(User u) 
-    { 
-        var v = new AddBookWindow 
-    { 
-            DataContext = new AddBookViewModel(u, this), 
-            Owner = Application.Current.MainWindow 
-        }; 
-        return v.ShowDialog() == true; 
+
+    public bool ShowAddBook(User user)
+    {
+        var window = new AddBookWindow
+        {
+            DataContext = new AddBookViewModel(
+                user,
+                this,
+                new BookService())
+        };
+
+        return window.ShowDialog() == true;
     }
 
     public bool ShowAddReview(User author, User recipient, HistoryRecord history)
@@ -49,13 +52,39 @@ public sealed class DialogService : IDialogService
         if (old != null && old != next) 
             old.Close(); 
     }
-    
-    public void ShowLogin() => Replace(new LoginWindow { DataContext = new LoginViewModel(this) });
-    
-    public void ShowRegistration() => Replace(new RegistrationWindow { DataContext = new RegistrationViewModel(this) });
-    
-    public void ShowMain(User u) => Replace(new MainWindow { DataContext = new MainViewModel(u, this) });
-    
+
+    public void ShowLogin() =>
+    Replace(new LoginWindow
+    {
+        DataContext = new LoginViewModel(
+            this,
+            new AuthenticationService())
+    });
+
+    public void ShowRegistration()
+    {
+        Replace(new RegistrationWindow
+        {
+            DataContext = new RegistrationViewModel(
+                this,
+                new RegistrationService())
+        });
+    }
+
+    public void ShowMain(User u) =>
+        Replace(new MainWindow
+        {
+            DataContext = new MainViewModel(
+                u,
+                this,
+                new BookService(),
+                new UserService(),
+                new ExchangeService(),
+                new HistoryService(),
+                new NotificationService(),
+                new ReviewService())
+        });
+
     public void CloseCurrent() 
     { 
         var active = Application.Current.Windows.OfType<Window>().FirstOrDefault(w => w.IsActive);

@@ -1,0 +1,24 @@
+﻿using BookCrossing.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace BookCrossing.Services
+{
+    public interface IBookService
+    {
+        List<Book> GetMyBooks(int userId);
+
+        List<Book> GetAvailableBooks(int userId);
+
+        List<Book> GetBooksForModeration();
+
+        void AddBook(Book book);
+
+        bool DeleteBook(int bookId);
+
+        bool SetModerationStatus(int bookId, string status);
+    }
+}
