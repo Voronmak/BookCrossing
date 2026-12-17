@@ -5,6 +5,7 @@
     Title="Оставить отзыв" 
     Height="400" 
     Width="350" 
+    Icon="/Images/free-icon-social-media-7471577.png"
     WindowStartupLocation="CenterOwner" 
     Background="#E0C05A">
     <Grid 

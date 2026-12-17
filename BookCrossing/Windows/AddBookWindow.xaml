@@ -5,6 +5,7 @@
         Title="Добавление книги" 
         Height="650" 
         Width="450" 
+        Icon="/Images/free-icon-book-574982.png"
         WindowStartupLocation="CenterOwner" 
     Background="#E0C05A">
     <Grid 

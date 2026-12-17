@@ -4,6 +4,7 @@
         xmlns:helpers="clr-namespace:BookCrossing.Helpers" 
         Title="Регистрация" 
         Height="480" Width="320"
+        Icon="/Images/free-icon-receptionist-desk-14227827.png"
         WindowStartupLocation="CenterScreen"
         MinHeight="480" MinWidth="320"
         MaxHeight="480" MaxWidth="320">

@@ -4,6 +4,7 @@
         Title="BookCrossing"
         Height="720"
         Width="1080"
+        Icon="/Images/free-icon-stack-3352427.png"
         WindowStartupLocation="CenterScreen"
         Background="#E0C05A">
 

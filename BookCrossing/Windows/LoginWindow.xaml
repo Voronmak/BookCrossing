@@ -4,6 +4,7 @@
     xmlns:helpers="clr-namespace:BookCrossing.Helpers" 
         Title="Авторизация" Height="300" Width="300"
         WindowStartupLocation="CenterScreen"
+        Icon="/Images/free-icon-login-11225590.png"
         MinHeight="320" MinWidth="300"
         MaxHeight="320" MaxWidth="300">
     <Grid>

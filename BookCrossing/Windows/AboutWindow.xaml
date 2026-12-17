@@ -4,6 +4,7 @@
         Title="О программе"
         Height="430"
         Width="560"
+        Icon="/Images/free-icon-about-7647315.png"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         Background="#E0C05A">

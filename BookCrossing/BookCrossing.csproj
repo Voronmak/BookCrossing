@@ -9,6 +9,14 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <None Remove="Images\free-icon-about-7647315.png" />
+    <None Remove="Images\free-icon-book-574982.png" />
+    <None Remove="Images\free-icon-login-11225590.png" />
+    <None Remove="Images\free-icon-receptionist-desk-14227827.png" />
+    <None Remove="Images\free-icon-stack-3352427.png" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="9.0.0" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.0">
       <PrivateAssets>all</PrivateAssets>
@@ -20,6 +28,14 @@
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Microsoft.SqlServer.Server" Version="1.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Images\free-icon-about-7647315.png" />
+    <Resource Include="Images\free-icon-book-574982.png" />
+    <Resource Include="Images\free-icon-login-11225590.png" />
+    <Resource Include="Images\free-icon-receptionist-desk-14227827.png" />
+    <Resource Include="Images\free-icon-stack-3352427.png" />
   </ItemGroup>
 
 </Project>
