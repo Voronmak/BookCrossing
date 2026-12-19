@@ -48,7 +48,7 @@ namespace BookCrossing.Data
         ///</summary>
         protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
         {
-            optionsBuilder.UseSqlServer(@"Server=DESKTOP-5OBV7BT\SQLEXPRESS;Database=V17;Trusted_Connection=True;TrustServerCertificate=True;");
+            optionsBuilder.UseSqlServer(@"Server=(localdb)\MSSQLLocalDB;Database=V17;Trusted_Connection=True;TrustServerCertificate=True;");
         }
 
         ///<summary>
