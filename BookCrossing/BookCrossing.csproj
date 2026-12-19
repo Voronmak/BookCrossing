@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+	<ApplicationIcon>Images\free-icon-stack-3352427 (1).ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -13,6 +14,7 @@
     <None Remove="Images\free-icon-book-574982.png" />
     <None Remove="Images\free-icon-login-11225590.png" />
     <None Remove="Images\free-icon-receptionist-desk-14227827.png" />
+    <None Remove="Images\free-icon-stack-3352427 %281%29.ico" />
     <None Remove="Images\free-icon-stack-3352427.png" />
   </ItemGroup>
 
@@ -35,6 +37,7 @@
     <Resource Include="Images\free-icon-book-574982.png" />
     <Resource Include="Images\free-icon-login-11225590.png" />
     <Resource Include="Images\free-icon-receptionist-desk-14227827.png" />
+    <Resource Include="Images\free-icon-stack-3352427 (1).ico" />
     <Resource Include="Images\free-icon-stack-3352427.png" />
   </ItemGroup>
 
